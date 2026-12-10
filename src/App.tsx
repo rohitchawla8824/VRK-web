@@ -9,6 +9,7 @@ import '../theme.css?import';
 import '../brand-intro.css?import';
 import '../typography.css?import';
 import '../core-solutions.css?import';
+import '../hero-radar.css?import';
 
 export default function App() {
   const page = useRef<HTMLDivElement>(null);

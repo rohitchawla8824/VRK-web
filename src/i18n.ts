@@ -65,6 +65,10 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   setList(root, '.about-workflow-list h4', 'aboutWorkflowTitles', language);
   setList(root, '.about-workflow-list p', 'aboutWorkflowDescriptions', language);
 
+  setText(root, '[data-tagline-first]', getMessage('brandTaglineFirst', language));
+  setText(root, '[data-tagline-second]', getMessage('brandTaglineSecond', language));
+  setText(root, '.brand-tagline p', getMessage('brandTaglineSupport', language));
+
   setText(root, '.services .section-heading .eyebrow', getMessage('servicesEyebrow', language) as string);
   setText(root, '.services .section-heading h2', getMessage('servicesTitle', language) as string);
   setText(root, '.services .section-heading > p', getMessage('servicesDescription', language) as string);

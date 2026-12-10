@@ -4,6 +4,9 @@ const en = {
   privacySeoDescription: 'Privacy information for the Virtual Raksha Kavach public website.',
   termsSeoDescription: 'Terms for using the Virtual Raksha Kavach public website.',
   introTagline: 'Your Security. Our Responsibility.',
+  brandTaglineFirst: 'We stay awake,',
+  brandTaglineSecond: 'so you can sleep peacefully.',
+  brandTaglineSupport: 'Your peace of mind, our responsibility.',
   heroEyebrow: 'VIRTUAL SECURITY · HUMAN ATTENTION',
   heroTitleFirst: 'Your Security.', heroTitleSecond: 'Our Responsibility.',
   heroDescription: 'Our professional team remotely monitors your home, shop, warehouse and office through security cameras and notifies you when suspicious activity is detected.',
@@ -71,7 +74,7 @@ const en = {
   faqEyebrow: 'GOOD TO KNOW', faqTitle: 'Questions, answered.',
   faqDescription: 'Still have a question? Our team is happy to talk through your requirements.',
   faqQuestions: [
-    'What is virtual security monitoring?',
+    'What is Virtual Raksha Kavach?',
     'Can I use my existing CCTV cameras?',
     'What happens if suspicious activity is detected?',
     'Is monitoring available 24/7?',
@@ -81,7 +84,7 @@ const en = {
     'How do I access my customer portal?',
   ],
   faqAnswers: [
-    'It is remote review of an authorized CCTV system by monitoring personnel, with notifications handled according to the procedures agreed with you.',
+    'Virtual Raksha Kavach is a security company that remotely monitors your home, shop, warehouse and office through security cameras. When suspicious activity is detected, our team attempts to intervene promptly and informs you.',
     'No. Our company will install its own cameras to protect your property. Your security is our responsibility, and our team is equipped to protect your property.',
     'If suspicious activity is detected, our team will try to stop it remotely, and our field security team will head to the location immediately.',
     'Monitoring is available under the company’s terms and conditions. Please contact a company representative for details.',

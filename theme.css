@@ -337,6 +337,42 @@ html[data-theme="light"] .footer-grid > div > a.footer-portal-login {
   }
 }
 
+.brand-tagline {
+  padding-block: clamp(36px, 5vw, 64px);
+  background: #101010;
+  text-align: center;
+  color: #fff;
+}
+
+.brand-tagline .section-wrap {
+  width: min(900px, calc(100% - 36px));
+}
+
+.brand-tagline h2 {
+  margin: 0;
+  font-size: clamp(26px, 4vw, 52px);
+  font-weight: 700;
+  line-height: 1.28;
+  text-wrap: balance;
+}
+
+.brand-tagline h2:lang(hi) {
+  line-height: 1.42;
+}
+
+.brand-tagline h2 span {
+  display: block;
+}
+
+.brand-tagline [data-tagline-second] {
+  color: #ef4d64;
+}
+
+.brand-tagline p {
+  margin: 14px 0 0;
+  color: #d4d4d6;
+}
+
 .theme-toggle {
   display: inline-flex;
   flex: 0 0 auto;

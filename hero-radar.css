@@ -1,0 +1,85 @@
+.hero-radar {
+  --vrk-radar-period: 6.2s;
+  pointer-events: none;
+}
+
+.vrk-radar-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.vrk-radar-sweep {
+  transform-box: view-box;
+  transform-origin: 50% 50%;
+  animation: vrk-radar-rotate var(--vrk-radar-period) linear infinite;
+}
+
+.vrk-radar-blip-glow {
+  opacity: .38;
+  animation: vrk-radar-pulse var(--vrk-radar-period) ease-out infinite;
+  animation-delay: calc(var(--vrk-radar-period) * var(--vrk-radar-turn));
+}
+
+.vrk-radar-wave {
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: vrk-radar-wave var(--vrk-radar-period) ease-out infinite;
+  animation-delay: calc(var(--vrk-radar-period) * var(--vrk-radar-turn));
+}
+
+.vrk-radar-rim-light {
+  animation: vrk-radar-breathe 4.8s ease-in-out infinite alternate;
+}
+
+@keyframes vrk-radar-rotate {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes vrk-radar-pulse {
+  0% { opacity: .96; }
+  20%, 94% { opacity: .38; }
+  100% { opacity: .96; }
+}
+
+@keyframes vrk-radar-wave {
+  0% { opacity: .65; transform: scale(.48); }
+  20%, 100% { opacity: 0; transform: scale(1.65); }
+}
+
+@keyframes vrk-radar-breathe {
+  from { opacity: .38; }
+  to { opacity: .78; }
+}
+
+/* Give the opaque instrument clearance from the headline at tablet widths. */
+@media (760px < width <= 1080px) {
+  .hero .hero-radar {
+    top: auto;
+    right: 6%;
+    bottom: 48px;
+    width: min(30vw, 345px);
+    transform: none;
+  }
+}
+
+@media (width > 1080px) {
+  .hero .hero-radar {
+    width: min(40vw, 480px, calc(92% - max(9vw, (100vw - 1120px) / 2) - 520px));
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vrk-radar-sweep,
+  .vrk-radar-blip-glow,
+  .vrk-radar-wave,
+  .vrk-radar-rim-light {
+    animation: none;
+  }
+
+  .vrk-radar-sweep {
+    transform: rotate(40deg);
+  }
+}

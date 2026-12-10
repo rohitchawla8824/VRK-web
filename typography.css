@@ -217,6 +217,45 @@ html:lang(hi) .hero h1 {
   font-size: 14px;
 }
 
+.footer-developer-credit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  margin: 0;
+  padding-bottom: 13px;
+  color: #b8b8bd;
+  font: 400 13px/1.5 var(--font-en);
+  text-align: center;
+}
+
+.footer-developer-credit svg {
+  flex: 0 0 auto;
+  color: #ef4d64;
+}
+
+.footer-developer-credit strong {
+  color: #fff;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.footer-developer-credit strong span {
+  color: #ef4d64;
+}
+
+@media (max-width: 420px) {
+  .footer-developer-credit {
+    padding-bottom: 0;
+  }
+}
+
+@media (hover: hover) {
+  .footer-developer-credit strong:hover span {
+    color: #ff7186;
+  }
+}
+
 .faq.section-pad {
   padding-top: clamp(44px, 6vw, 80px);
 }
@@ -505,7 +544,10 @@ html {
 .site-header .brand img {
   width: 42px;
   height: 42px;
+  aspect-ratio: 1;
   flex: 0 0 auto;
+  padding: 3px;
+  background: #fff;
   object-fit: contain;
 }
 
@@ -519,11 +561,11 @@ html {
 }
 
 .site-header .brand b {
-  font-family: "Montserrat", var(--font-en);
+  font-family: var(--font-en);
   font-size: clamp(22px, 1.25vw, 24px);
-  font-weight: 900;
-  line-height: 1.1;
-  letter-spacing: -.04em;
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -.02em;
   color: #fff;
   white-space: nowrap;
 }
@@ -695,8 +737,11 @@ html {
 @media (width < 960px) {
   html {
     --mobile-header-height: 68px;
-    --mobile-language-height: 42px;
-    scroll-padding-top: calc(var(--mobile-header-height) + var(--mobile-language-height) + 2px);
+    --mobile-language-gap: 5px;
+    --mobile-language-pill-height: 38px;
+    --mobile-language-top: calc(var(--mobile-header-height) + var(--mobile-language-gap) + env(safe-area-inset-top, 0px));
+    --mobile-controls-bottom: calc(var(--mobile-language-top) + var(--mobile-language-pill-height) + var(--mobile-language-gap));
+    scroll-padding-top: var(--mobile-controls-bottom);
   }
 
   .site-header {
@@ -726,9 +771,9 @@ html {
   }
 
   .site-header .main-nav {
-    top: calc(var(--mobile-header-height) + var(--mobile-language-height));
-    max-height: calc(100vh - var(--mobile-header-height) - var(--mobile-language-height));
-    max-height: calc(100dvh - var(--mobile-header-height) - var(--mobile-language-height));
+    top: var(--mobile-controls-bottom);
+    max-height: calc(100vh - var(--mobile-controls-bottom));
+    max-height: calc(100dvh - var(--mobile-controls-bottom));
     overflow-y: auto;
     overscroll-behavior: contain;
     background: #080808;
@@ -741,16 +786,11 @@ html {
   }
 
   .mobile-language-bar:not(:empty) {
-    position: sticky;
-    top: var(--mobile-header-height);
+    position: fixed;
+    top: var(--mobile-language-top);
+    right: calc(14px + env(safe-area-inset-right, 0px));
     z-index: 29;
     display: flex;
-    justify-content: flex-end;
-    align-items: center;
-    height: var(--mobile-language-height);
-    padding-inline: clamp(14px, 4vw, 32px);
-    border-bottom: 1px solid #e5e5e7;
-    background: #fff;
   }
 
   .mobile-language-bar .language-switch {

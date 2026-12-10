@@ -1,0 +1,361 @@
+import { ENGLISH_UI } from './englishUi';
+import { applyLanguage, getLanguage, getMessage, type Language } from './i18n';
+
+function setLeadingLabel(element: Element | null, label: string) {
+  if (!element) return;
+  const textNode = Array.from(element.childNodes).find((node) => node.nodeType === Node.TEXT_NODE);
+  if (textNode) textNode.textContent = `${label} `;
+  else element.prepend(document.createTextNode(label));
+}
+
+function enforceEnglishControls(page: HTMLElement) {
+  const labels: Array<[string, string]> = [
+    ['.main-nav > a[href="#home"]', ENGLISH_UI.navigation.home],
+    ['.main-nav > a[href="#about"]', ENGLISH_UI.navigation.about],
+    ['.main-nav > a[href="#services"]', ENGLISH_UI.navigation.services],
+    ['.main-nav > a[href="#process"]', ENGLISH_UI.navigation.process],
+    ['.main-nav > a[href="#plans"]', ENGLISH_UI.navigation.plans],
+    ['.main-nav > a[href="#careers"]', ENGLISH_UI.navigation.careers],
+    ['.main-nav > a[href="#contact"]', ENGLISH_UI.navigation.contact],
+  ];
+  labels.forEach(([selector, label]) => setLeadingLabel(page.querySelector(selector), label));
+  const portalLabel = page.querySelector<HTMLElement>('.main-nav .nav-login span');
+  if (portalLabel) portalLabel.textContent = ENGLISH_UI.navigation.portal;
+  setLeadingLabel(page.querySelector('.main-nav .nav-quote'), ENGLISH_UI.navigation.quote);
+  setLeadingLabel(page.querySelector('.hero-actions .button-red'), ENGLISH_UI.actions.getProtected);
+  setLeadingLabel(page.querySelector('.hero-actions .button-ghost'), ENGLISH_UI.actions.exploreServices);
+  page.querySelectorAll('.service-card > a').forEach((link) => setLeadingLabel(link, ENGLISH_UI.actions.enquire));
+  setLeadingLabel(page.querySelector('.showcase-copy .button'), ENGLISH_UI.actions.discussSetup);
+  page.querySelectorAll('.plan-grid article > a').forEach((link) => setLeadingLabel(link, ENGLISH_UI.actions.requestQuote));
+  setLeadingLabel(page.querySelector('.careers-inner > a'), ENGLISH_UI.actions.askAboutCareers);
+  setLeadingLabel(page.querySelector('#enquiry-form button[type="submit"]'), ENGLISH_UI.actions.sendEnquiry);
+  setLeadingLabel(page.querySelector('.intro-skip'), ENGLISH_UI.actions.skipIntro);
+  setLeadingLabel(page.querySelector('.footer-bottom > a'), ENGLISH_UI.actions.backToTop);
+  page.querySelectorAll<HTMLButtonElement>('.language-switch [data-language]').forEach((button) => {
+    const key = button.dataset.language === 'hi' ? ENGLISH_UI.language.hindi : ENGLISH_UI.language.english;
+    button.textContent = key;
+  });
+}
+
+export function setupPublicWebsite(page: HTMLDivElement | null) {
+  if (!page) return;
+
+  let currentLanguage: Language = getLanguage();
+  applyLanguage(page, currentLanguage);
+  enforceEnglishControls(page);
+
+  const securityPlans = {
+    monthly: { name: 'Monthly Plan', duration: '1 Month', durationHi: '1 महीने की सुरक्षा', price: 3000 },
+    quarterly: { name: 'Quarterly Plan', duration: '3 Months', durationHi: '3 महीने की सुरक्षा', price: 9000 },
+    'half-yearly': { name: 'Half-Yearly Plan', duration: '6 Months', durationHi: '6 महीने की सुरक्षा', price: 18000 },
+    annual: { name: 'Annual Plan', duration: '12 Months', durationHi: '12 महीने की सुरक्षा', price: 36000 },
+  } as const;
+  type PlanId = keyof typeof securityPlans;
+
+  const planCards = Array.from(page.querySelectorAll<HTMLElement>('.security-plan-card'));
+  const planButtons = Array.from(page.querySelectorAll<HTMLButtonElement>('[data-select-plan]'));
+  const planModal = page.querySelector<HTMLElement>('#plan-modal');
+  const planForm = page.querySelector<HTMLFormElement>('#plan-enquiry-form');
+  const planChoice = page.querySelector<HTMLSelectElement>('#plan-choice');
+  const planModalStatus = page.querySelector<HTMLElement>('#plan-modal-status');
+  const planModalDuration = page.querySelector<HTMLElement>('[data-modal-duration]');
+  const planModalPrice = page.querySelector<HTMLElement>('[data-modal-price]');
+  const planWhatsApp = page.querySelector<HTMLAnchorElement>('#plan-whatsapp');
+  let selectedPlan: PlanId = 'monthly';
+  let lastPlanTrigger: HTMLElement | null = null;
+
+  const formatRupees = (value: number) => `₹${value.toLocaleString('en-IN')}`;
+  const updatePlanLanguage = () => {
+    const isHindi = currentLanguage === 'hi';
+    const heading = page.querySelector<HTMLElement>('[data-plans-heading]');
+    const description = page.querySelector<HTMLElement>('[data-plans-description]');
+    if (heading) heading.textContent = isHindi ? 'अपनी जरूरत के अनुसार सुरक्षा योजना चुनें' : 'Choose the Security Plan that fits your needs';
+    if (description) description.textContent = isHindi
+      ? 'अपनी पसंद की योजना चुनें और टीम को अपनी सुरक्षा जरूरत भेजें।'
+      : 'Choose a plan duration and submit your security requirements to our team.';
+    planCards.forEach((card) => {
+      const planId = card.dataset.planId as PlanId;
+      const plan = securityPlans[planId];
+      const durationCopy = card.querySelector<HTMLElement>('[data-plan-duration-copy]');
+      const duration = card.querySelector<HTMLElement>('[data-plan-duration]');
+      if (durationCopy) durationCopy.textContent = isHindi ? plan.durationHi : plan.duration;
+      if (duration) duration.textContent = isHindi ? plan.duration : `${plan.duration.toUpperCase()}`;
+    });
+  };
+
+  const updatePlanSelection = (planId: PlanId) => {
+    selectedPlan = planId;
+    planCards.forEach((card) => {
+      const selected = card.dataset.planId === planId;
+      card.classList.toggle('selected', selected);
+      card.setAttribute('aria-selected', String(selected));
+    });
+    if (planChoice) planChoice.value = planId;
+    const plan = securityPlans[planId];
+    if (planModalDuration) planModalDuration.textContent = plan.duration;
+    if (planModalPrice) planModalPrice.textContent = formatRupees(plan.price);
+    if (planWhatsApp) {
+      const message = currentLanguage === 'hi'
+        ? `नमस्कार, मुझे Virtual Raksha Kavach की ${plan.durationHi.replace(' की सुरक्षा', '')} वाली ${formatRupees(plan.price)} की सुरक्षा योजना के बारे में जानकारी चाहिए। कृपया मुझसे संपर्क करें।`
+        : `Hello, I am interested in the Virtual Raksha Kavach ${plan.name} for ${plan.duration} at ${formatRupees(plan.price)}. Please contact me.`;
+      planWhatsApp.href = `https://wa.me/917014438908?text=${encodeURIComponent(message)}`;
+    }
+  };
+
+  const openPlanModal = (planId: PlanId, trigger: HTMLElement) => {
+    lastPlanTrigger = trigger;
+    updatePlanSelection(planId);
+    if (!planModal) return;
+    planModal.hidden = false;
+    document.body.classList.add('plan-modal-open');
+    planChoice?.focus();
+  };
+  const closePlanModal = () => {
+    if (!planModal) return;
+    planModal.hidden = true;
+    document.body.classList.remove('plan-modal-open');
+    lastPlanTrigger?.focus();
+  };
+
+  planButtons.forEach((button) => {
+    button.addEventListener('click', () => openPlanModal(button.dataset.selectPlan as PlanId, button));
+  });
+  planChoice?.addEventListener('change', () => updatePlanSelection(planChoice.value as PlanId));
+  page.querySelectorAll<HTMLElement>('[data-close-plan-modal]').forEach((element) => {
+    element.addEventListener('click', closePlanModal);
+  });
+  page.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape' && planModal && !planModal.hidden) closePlanModal();
+  });
+
+  planForm?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    if (!planForm.reportValidity()) return;
+    const plan = securityPlans[selectedPlan];
+    const data = new FormData(planForm);
+    const payload = {
+      name: String(data.get('name') || ''),
+      phone: String(data.get('phone') || ''),
+      email: String(data.get('email') || ''),
+      property: 'Security Plan Enquiry',
+      address: String(data.get('address') || ''),
+      location: String(data.get('address') || ''),
+      cameras: String(data.get('cameras') || ''),
+      requirements: String(data.get('requirements') || ''),
+      planId: selectedPlan,
+      duration: plan.duration,
+      price: plan.price,
+      consent: true,
+    };
+    const submitButton = planForm.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (submitButton) submitButton.disabled = true;
+    if (planModalStatus) planModalStatus.textContent = currentLanguage === 'hi' ? 'जानकारी भेजी जा रही है…' : 'Sending your enquiry…';
+    try {
+      const response = await fetch('/api/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) {
+        const result = await response.json().catch(() => null);
+        throw new Error(result?.message || 'Enquiry could not be submitted.');
+      }
+      if (planModalStatus) planModalStatus.textContent = currentLanguage === 'hi'
+        ? 'धन्यवाद। आपकी योजना जानकारी VRK टीम को भेज दी गई है।'
+        : 'Thank you. Your plan enquiry was sent to the VRK team.';
+      planForm.reset();
+      updatePlanSelection(selectedPlan);
+    } catch (error) {
+      if (planModalStatus) planModalStatus.textContent = error instanceof Error ? error.message : 'Enquiry could not be submitted.';
+    } finally {
+      if (submitButton) submitButton.disabled = false;
+    }
+  });
+
+  updatePlanLanguage();
+  const languageButtons = Array.from(page.querySelectorAll<HTMLButtonElement>('.language-switch [data-language]'));
+  const switchLanguage = (event: Event) => {
+    const button = event.currentTarget as HTMLButtonElement;
+    const nextLanguage = button.dataset.language === 'en' ? 'en' : 'hi';
+    const scrollX = window.scrollX;
+    const scrollY = window.scrollY;
+    const previousScrollBehavior = document.documentElement.style.scrollBehavior;
+    document.documentElement.style.scrollBehavior = 'auto';
+    currentLanguage = nextLanguage;
+    applyLanguage(page, currentLanguage);
+    enforceEnglishControls(page);
+    updatePlanLanguage();
+    try { localStorage.setItem('vrk-language', currentLanguage); } catch { /* Keep the selected language for this visit. */ }
+    window.scrollTo({ left: scrollX, top: scrollY, behavior: 'auto' });
+    document.documentElement.style.scrollBehavior = previousScrollBehavior;
+  };
+  languageButtons.forEach((button) => button.addEventListener('click', switchLanguage));
+
+  const menuButton = page.querySelector<HTMLButtonElement>('.menu-toggle');
+  const menu = page.querySelector<HTMLElement>('.main-nav');
+
+  const closeMenu = () => {
+    menuButton?.setAttribute('aria-expanded', 'false');
+    menuButton?.setAttribute('aria-label', 'Open menu');
+    menu?.classList.remove('open');
+  };
+  const toggleMenu = () => {
+    if (!menuButton || !menu) return;
+    const open = menuButton.getAttribute('aria-expanded') !== 'true';
+    menuButton.setAttribute('aria-expanded', String(open));
+    menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
+    menu.classList.toggle('open', open);
+  };
+  menuButton?.addEventListener('click', toggleMenu);
+  menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
+
+  const directChannelLinks = Array.from(page.querySelectorAll<HTMLAnchorElement>('.direct-channel'));
+  const selectDirectChannel = (event: MouseEvent) => {
+    const selected = event.currentTarget;
+    directChannelLinks.forEach((link) => link.classList.toggle('is-selected', link === selected));
+  };
+  directChannelLinks.forEach((link) => link.addEventListener('click', selectDirectChannel));
+
+  const sectionLinks = Array.from(
+    menu?.querySelectorAll<HTMLAnchorElement>('a[href^="#"]:not(.nav-quote)') ?? [],
+  ).filter((link) => link.hash && page.querySelector(link.hash));
+  const setActiveLink = (hash: string) => {
+    sectionLinks.forEach((link) => {
+      const isActive = link.hash === hash;
+      link.classList.toggle('active', isActive);
+      link.classList.remove('is-active');
+      if (isActive) {
+        link.classList.add('is-active');
+        link.setAttribute('aria-current', 'page');
+      } else {
+        link.removeAttribute('aria-current');
+      }
+    });
+  };
+  const hashChange = () => setActiveLink(window.location.hash || '#home');
+  const activateClickedLink = (link: HTMLAnchorElement) => () => setActiveLink(link.hash);
+  const sectionLinkHandlers = sectionLinks.map((link) => ({
+    link,
+    handler: activateClickedLink(link),
+  }));
+  sectionLinkHandlers.forEach(({ link, handler }) => link.addEventListener('click', handler));
+  let scrollFrame = 0;
+  const updateActiveSection = () => {
+    scrollFrame = 0;
+    const offset = 130;
+    let currentHash = '#home';
+    const sections = sectionLinks
+      .map((link) => ({ hash: link.hash, section: page.querySelector<HTMLElement>(link.hash) }))
+      .filter((item): item is { hash: string; section: HTMLElement } => Boolean(item.section));
+    for (const item of sections) {
+      if (item.section.getBoundingClientRect().top <= offset) {
+        currentHash = item.hash;
+      }
+    }
+    if (window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4) {
+      const contact = sections.find((item) => item.hash === '#contact');
+      if (contact) currentHash = '#contact';
+    }
+    setActiveLink(currentHash);
+  };
+  const handleScroll = () => {
+    if (scrollFrame) return;
+    scrollFrame = window.requestAnimationFrame(updateActiveSection);
+  };
+  window.addEventListener('scroll', handleScroll, { passive: true });
+  window.addEventListener('hashchange', hashChange);
+  window.addEventListener('resize', handleScroll);
+  hashChange();
+  updateActiveSection();
+
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach((entry) => {
+      if (!entry.isIntersecting) return;
+      entry.target.classList.add('is-visible');
+      observer.unobserve(entry.target);
+    });
+  }, { threshold: 0.12 });
+  page.querySelectorAll('.reveal').forEach((element) => {
+    element.classList.add('will-reveal');
+    observer.observe(element);
+  });
+
+  const year = page.querySelector('#year');
+  if (year) year.textContent = String(new Date().getFullYear());
+
+  const form = page.querySelector<HTMLFormElement>('#enquiry-form');
+  const status = page.querySelector<HTMLElement>('#form-status');
+  const phoneInput = form?.querySelector<HTMLInputElement>('input[name="phone"]');
+  if (phoneInput) phoneInput.pattern = String.raw`[0-9+\(\)\s\-]{7,20}`;
+  const validateForm = () => {
+    if (!form) return false;
+    const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea'));
+    fields.forEach((field) => {
+      field.setCustomValidity('');
+      if (field.validity.valid) return;
+      if (field.validity.valueMissing) field.setCustomValidity(String(getMessage('validationRequired', currentLanguage)));
+      else if (field instanceof HTMLInputElement && field.type === 'email') field.setCustomValidity(String(getMessage('validationEmail', currentLanguage)));
+      else if (field === phoneInput) field.setCustomValidity(String(getMessage('validationPhone', currentLanguage)));
+    });
+    return form.reportValidity();
+  };
+  const clearFieldValidation = (event: Event) => {
+    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement) {
+      event.target.setCustomValidity('');
+    }
+  };
+  const submitEnquiry = async (event: SubmitEvent) => {
+    event.preventDefault();
+    if (!form || !validateForm()) return;
+
+    const data = new FormData(form);
+    const payload = Object.fromEntries(data.entries());
+    const consent = form.querySelector<HTMLInputElement>('.consent input[type="checkbox"]');
+    Object.assign(payload, { cameras: String(payload.cameras || ''), consent: Boolean(consent?.checked) });
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    if (button) button.disabled = true;
+    if (status) status.textContent = String(getMessage('formSending', currentLanguage));
+
+    try {
+      const response = await fetch('/api/enquiries', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload),
+      });
+      if (!response.ok) throw new Error('The enquiry could not be saved.');
+      form.reset();
+      if (status) status.textContent = String(getMessage('formSuccess', currentLanguage));
+    } catch {
+      const body = [...data.entries()].map(([name, value]) => `${name}: ${value}`).join('\n');
+      window.location.href = `mailto:virtualrakshakavach@gmail.com?subject=${encodeURIComponent('VRK security enquiry')}&body=${encodeURIComponent(body)}`;
+      if (status) status.textContent = String(getMessage('formFallback', currentLanguage));
+    } finally {
+      if (button) button.disabled = false;
+    }
+  };
+  form?.addEventListener('submit', submitEnquiry);
+  form?.addEventListener('input', clearFieldValidation);
+  form?.addEventListener('change', clearFieldValidation);
+
+  const canonical = document.createElement('link');
+  canonical.rel = 'canonical';
+  canonical.href = window.location.href.split('#')[0];
+  document.head.append(canonical);
+
+  return () => {
+    menuButton?.removeEventListener('click', toggleMenu);
+    menu?.querySelectorAll('a').forEach((link) => link.removeEventListener('click', closeMenu));
+    directChannelLinks.forEach((link) => link.removeEventListener('click', selectDirectChannel));
+    languageButtons.forEach((button) => button.removeEventListener('click', switchLanguage));
+    sectionLinkHandlers.forEach(({ link, handler }) => link.removeEventListener('click', handler));
+    window.removeEventListener('scroll', handleScroll);
+    window.removeEventListener('hashchange', hashChange);
+    window.removeEventListener('resize', handleScroll);
+    if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
+    observer.disconnect();
+    form?.removeEventListener('submit', submitEnquiry);
+    form?.removeEventListener('input', clearFieldValidation);
+    form?.removeEventListener('change', clearFieldValidation);
+    canonical.remove();
+  };
+}

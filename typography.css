@@ -1,0 +1,619 @@
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./node_modules/@fontsource/inter/files/inter-latin-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./node_modules/@fontsource/inter/files/inter-latin-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./node_modules/@fontsource/inter/files/inter-latin-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./node_modules/@fontsource/inter/files/inter-latin-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("./node_modules/@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-400-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./node_modules/@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-500-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+  src: url("./node_modules/@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-600-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Noto Sans Devanagari";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./node_modules/@fontsource/noto-sans-devanagari/files/noto-sans-devanagari-devanagari-700-normal.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Montserrat";
+  font-style: normal;
+  font-weight: 900;
+  font-display: swap;
+  src: url("./node_modules/@fontsource/montserrat/files/montserrat-latin-900-normal.woff2") format("woff2");
+}
+
+:root {
+  --font-en: "Inter", system-ui, -apple-system, "Segoe UI", Arial, sans-serif;
+  --font-hi: "Noto Sans Devanagari", "Nirmala UI", var(--font-en);
+  --reading-size: clamp(16px, 1.12vw, 18px);
+  --section-title-size: clamp(32px, 2.7vw, 42px);
+}
+
+html:lang(en) body,
+html:lang(en) button,
+html:lang(en) input,
+html:lang(en) select,
+html:lang(en) textarea {
+  font-family: var(--font-en);
+}
+
+html:lang(hi) body,
+html:lang(hi) button,
+html:lang(hi) input,
+html:lang(hi) select,
+html:lang(hi) textarea {
+  font-family: var(--font-hi);
+}
+
+body {
+  font-size: var(--reading-size);
+  font-synthesis: none;
+}
+
+h1,
+h2,
+h3,
+h4 {
+  font-weight: 600;
+}
+
+main p,
+.contact-copy > p,
+.careers-inner p,
+.faq-list details p {
+  font-size: var(--reading-size);
+  line-height: 1.65;
+}
+
+html:lang(hi) main p,
+html:lang(hi) .contact-copy > p,
+html:lang(hi) .careers-inner p,
+html:lang(hi) .faq-list details p {
+  line-height: 1.75;
+}
+
+.hero h1 {
+  font-size: clamp(54px, 5vw, 76px);
+  line-height: 1.08;
+  letter-spacing: -.05em;
+  font-weight: 700;
+}
+
+html:lang(hi) .hero h1 {
+  font-size: clamp(38px, 4.5vw, 62px);
+  line-height: 1.3;
+  letter-spacing: 0;
+}
+
+.section-heading h2,
+.about-copy h2,
+.showcase-copy h2,
+.contact-copy h2,
+.careers-inner h2 {
+  font-size: var(--section-title-size);
+  line-height: 1.3;
+}
+
+.service-card h3,
+.benefit-list h3,
+.process-grid h3,
+.plan-grid h3 {
+  font-size: clamp(18px, 1.65vw, 23px);
+  line-height: 1.4;
+}
+
+.main-nav {
+  font-size: 15px;
+  font-weight: 600;
+  gap: clamp(5px, .7vw, 11px);
+}
+
+.main-nav > a:not(.nav-login):not(.nav-quote) {
+  min-height: 42px;
+  padding-inline: 7px;
+}
+
+.nav-login,
+.nav-quote {
+  min-height: 46px;
+  font-size: 15px;
+}
+
+.button,
+.service-card > a,
+.plan-grid article > a {
+  min-height: 44px;
+  font-size: 15px;
+  font-weight: 600;
+}
+
+.form-grid label {
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.form-grid input,
+.form-grid select,
+.form-grid textarea {
+  min-height: 44px;
+  font-size: 16px;
+}
+
+.consent {
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.form-footnote {
+  font-size: 12px;
+}
+
+.footer-grid > div > a:not(.brand),
+.footer-bottom {
+  font-size: 14px;
+}
+
+.site-header .brand small {
+  font-family: var(--font-en);
+  font-size: 8px;
+  line-height: 1.4;
+  letter-spacing: .14em;
+}
+
+.intro-logo-mask {
+  width: min(32vh, 240px);
+  aspect-ratio: 575 / 758;
+}
+
+.intro-brand-name {
+  font-family: var(--font-en);
+}
+
+.intro-tagline {
+  font-family: var(--font-en);
+}
+
+.intro-skip {
+  min-height: 44px;
+  font-size: 12px;
+}
+
+@media (width < 960px) {
+  .site-header {
+    height: 72px;
+    padding-inline: 4vw;
+  }
+
+  .menu-toggle {
+    display: flex;
+    width: 44px;
+    height: 44px;
+    flex: 0 0 44px;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 5px;
+    border: 0;
+    background: #111;
+    cursor: pointer;
+  }
+
+  .menu-toggle span {
+    width: 22px;
+    height: 2px;
+    background: #fff;
+    transition: transform .2s ease, opacity .2s ease;
+  }
+
+  .menu-toggle[aria-expanded="true"] span:first-child {
+    transform: translateY(7px) rotate(45deg);
+  }
+
+  .menu-toggle[aria-expanded="true"] span:nth-child(2) {
+    opacity: 0;
+  }
+
+  .menu-toggle[aria-expanded="true"] span:last-child {
+    transform: translateY(-7px) rotate(-45deg);
+  }
+
+  .main-nav {
+    display: flex;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 4px;
+    padding: 12px 4vw 20px;
+    border-bottom: 1px solid #34353b;
+    background: #111;
+    box-shadow: 0 14px 25px #0003;
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+    transform: translateY(-8px);
+    transition: opacity .2s ease, transform .2s ease, visibility .2s;
+  }
+
+  .main-nav.open {
+    opacity: 1;
+    visibility: visible;
+    pointer-events: auto;
+    transform: translateY(0);
+  }
+
+  .main-nav > a:not(.nav-login):not(.nav-quote) {
+    min-height: 48px;
+    justify-content: flex-start;
+    padding-inline: 12px;
+    border-bottom: 1px solid #34353b;
+    color: #fff;
+    font-size: 16px;
+  }
+
+  .main-nav .nav-login,
+  .main-nav .nav-quote {
+    min-height: 48px;
+    margin-top: 6px;
+    font-size: 16px;
+  }
+
+  .language-switch {
+    min-height: 48px;
+    justify-content: flex-start;
+    gap: 14px;
+  }
+
+  .language-switch button {
+    min-height: 44px;
+    font-size: 15px;
+  }
+}
+
+@media (max-width: 760px) {
+  :root {
+    --section-title-size: clamp(26px, 7vw, 32px);
+    --reading-size: 16px;
+  }
+
+  .hero h1 {
+    font-size: clamp(36px, 9vw, 46px);
+    line-height: 1.18;
+    letter-spacing: -.025em;
+  }
+
+  html:lang(hi) .hero h1 {
+    font-size: clamp(32px, 8vw, 42px);
+    line-height: 1.42;
+    letter-spacing: 0;
+  }
+
+  .intro-logo-mask {
+    width: min(44vw, 20vh, 160px);
+  }
+
+  .button,
+  .service-card > a,
+  .plan-grid article > a {
+    font-size: 15px;
+  }
+
+  .footer-grid > div > a:not(.brand),
+  .footer-bottom {
+    font-size: 14px;
+  }
+}
+
+/* Public header dimensions and spacing. */
+html {
+  scroll-padding-top: 78px;
+}
+
+.site-header {
+  height: 76px;
+  gap: clamp(24px, 2.4vw, 48px);
+  padding-inline: clamp(18px, 2.4vw, 52px);
+  background: #080808;
+  border-bottom-color: #292929;
+}
+
+.site-header .brand {
+  width: auto;
+  min-width: 0;
+  gap: 12px;
+  overflow: visible;
+}
+
+.site-header .brand img {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.site-header .brand > span,
+.site-header .brand b {
+  width: auto;
+  min-width: 0;
+  height: auto;
+  overflow: visible;
+  white-space: normal;
+}
+
+.site-header .brand b {
+  font-family: "Montserrat", var(--font-en);
+  font-size: clamp(22px, 1.25vw, 24px);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -.04em;
+  color: #fff;
+  white-space: nowrap;
+}
+
+.site-header .brand-accent {
+  color: #ed4057;
+}
+
+.site-header .brand small {
+  display: none;
+}
+
+.site-header .main-nav {
+  font-family: var(--font-en);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.site-header .main-nav > a:not(.nav-login):not(.nav-quote) {
+  box-shadow: none;
+}
+
+.site-header .main-nav .nav-login,
+.site-header .main-nav .nav-quote {
+  min-height: 44px;
+  padding-inline: 19px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #fff;
+  background: var(--red);
+  border-color: transparent;
+  box-shadow: none;
+  border-radius: 999px;
+  transition: background-color .2s ease, border-color .2s ease, transform .2s ease;
+}
+
+.site-header .main-nav .nav-login:hover,
+.site-header .main-nav .nav-quote:hover {
+  background: #a50d25;
+}
+
+.site-header .main-nav > a:active {
+  transform: scale(.98);
+}
+
+@media (width >= 960px) {
+  .site-header .main-nav {
+    flex: 1 0 auto;
+    flex-wrap: nowrap;
+    gap: 12px;
+    white-space: nowrap;
+  }
+
+  .site-header .main-nav > a[href^="#"]:not(.nav-quote) {
+    padding-inline: 6px;
+  }
+
+  .site-header .main-nav > a:first-child {
+    margin-inline-start: auto;
+  }
+
+  .site-header .language-switch {
+    margin-inline-start: auto;
+    padding-inline-start: 16px;
+  }
+
+  .site-header .language-switch button {
+    min-height: 32px;
+    font-size: 11px;
+  }
+
+  .site-header .brand {
+    flex: 0 0 auto;
+  }
+}
+
+@media (1440px <= width < 1620px) {
+  .site-header {
+    padding-inline: 18px;
+    gap: 24px;
+  }
+
+  .site-header .main-nav {
+    gap: 10px;
+  }
+
+  .site-header .brand b {
+    font-size: clamp(19px, calc(1.67vw - 5px), 22px);
+  }
+
+  .site-header .main-nav .nav-quote {
+    margin-inline-start: 2px;
+  }
+}
+
+@media (960px <= width < 1440px) {
+  .site-header {
+    gap: clamp(12px, calc(2.5vw - 12px), 24px);
+    padding-inline: clamp(12px, calc(1.5vw - 2.4px), 18px);
+  }
+
+  .site-header .brand {
+    gap: clamp(7px, calc(1vw - 2.6px), 12px);
+  }
+
+  .site-header .brand img {
+    width: clamp(34px, calc(1.67vw + 18px), 42px);
+    height: auto;
+  }
+
+  .site-header .brand b {
+    font-size: clamp(13.5px, calc(1.15vw + 2.46px), 19px);
+  }
+
+  .site-header .main-nav {
+    gap: clamp(5px, calc(1.04vw - 5px), 10px);
+  }
+
+  .site-header .main-nav > a[href^="#"]:not(.nav-quote) {
+    font-size: clamp(9.5px, calc(.94vw + .5px), 14px);
+    padding-inline: clamp(3px, calc(.625vw - 3px), 6px);
+  }
+
+  .site-header .language-switch {
+    padding-inline-start: clamp(2px, calc(2.9vw - 25.8px), 16px);
+  }
+
+  .site-header .language-switch button {
+    font-size: clamp(9px, calc(.42vw + 5px), 11px);
+  }
+
+  .site-header .main-nav .nav-login,
+  .site-header .main-nav .nav-quote {
+    font-size: clamp(12px, calc(.625vw + 6px), 15px);
+    padding-inline: clamp(9px, calc(2.08vw - 11px), 19px);
+    gap: clamp(5px, calc(1vw - 4.6px), 10px);
+  }
+}
+
+@media (width >= 1680px) {
+  .site-header .main-nav {
+    column-gap: 18px;
+  }
+
+  .site-header .main-nav .nav-quote {
+    margin-inline-start: -2px;
+  }
+
+  .site-header .main-nav > a[href^="#"]:not(.nav-quote) {
+    padding-inline: 7px;
+  }
+
+  .site-header .brand b {
+    max-width: none;
+  }
+}
+
+@media (width < 960px) {
+  html {
+    scroll-padding-top: 70px;
+  }
+
+  .site-header {
+    height: 68px;
+    gap: 12px;
+    padding-inline: clamp(14px, 4vw, 32px);
+  }
+
+  .site-header .brand {
+    gap: 10px;
+  }
+
+  .site-header .brand img {
+    width: 38px;
+    height: 38px;
+  }
+
+  .site-header .brand b {
+    font-size: clamp(13px, 4.1vw, 22px);
+    line-height: 1.08;
+  }
+
+  .site-header .menu-toggle {
+    background: #151515;
+    border: 1px solid #353535;
+    border-radius: 12px;
+  }
+
+  .site-header .main-nav {
+    max-height: calc(100dvh - 68px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    background: #080808;
+  }
+
+  .site-header .main-nav .nav-login,
+  .site-header .main-nav .nav-quote {
+    min-height: 48px;
+    font-size: 16px;
+  }
+}
+
+.control-grid {
+  flex: 1;
+  min-height: 0;
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  margin-bottom: 8px;
+}
+
+.control-grid > div {
+  aspect-ratio: auto;
+  min-width: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .main-nav,
+  .site-header .main-nav > a,
+  .menu-toggle span {
+    transition: none;
+  }
+}

@@ -49,7 +49,6 @@ const en = {
   showcaseEyebrow: 'A LOOK INSIDE THE CONCEPT', showcaseTitle: 'Awareness, at a glance.',
   showcaseDescription: 'A demonstration of the kind of information a monitoring workspace may present. All status labels are illustrative.',
   showcaseDemoLabel: 'DEMONSTRATION PREVIEW · FICTIONAL DATA',
-  monitoringImageAlt: 'Illustration of a security control room with operators viewing CCTV screens',
   benefitsEyebrow: 'WHY CHOOSE US', benefitsTitle: 'Security that fits the real world.',
   benefitsDescription: 'Thoughtful monitoring complements the people, procedures, and systems already in place.',
   benefitTitles: ['Around-the-clock options', 'People and technology', 'Timely communication', 'Flexible planning'],

@@ -127,16 +127,6 @@ html:lang(hi) .faq-list details p {
   font-weight: 700;
 }
 
-.hero-monitoring {
-  width: min(100%, clamp(280px, 26vw, 380px));
-  margin: 0 0 20px;
-  overflow: hidden;
-  border: 1px solid #c8102e55;
-  border-radius: 16px;
-  background: #151515;
-  box-shadow: 0 16px 35px #16161624;
-}
-
 @media (max-width: 760px) {
   .hero {
     flex-direction: column;

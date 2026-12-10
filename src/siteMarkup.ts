@@ -33,7 +33,6 @@ export const siteMarkup = String.raw`
         <div class="hero-copy reveal">
           <span class="eyebrow"><i class="status-dot"></i> VIRTUAL SECURITY · HUMAN ATTENTION</span>
           <h1>Your Security.<br /><em>Our Responsibility.</em></h1>
-          <figure class="hero-monitoring"><img class="hero-monitoring-image" src="/monitoring-operations.jpg" alt="Illustration of a security control room with operators viewing CCTV screens" width="1672" height="941" decoding="async" /></figure>
           <p>Professional virtual security, real-time CCTV surveillance, and round-the-clock monitoring to protect what matters most.</p>
           <div class="hero-actions"><a class="button button-red" href="#contact">Get protected now <span>↗</span></a><a class="button button-ghost" href="#services">Explore our services <span>↓</span></a></div>
           <div class="hero-note"><i class="status-dot"></i> Monitoring options available around the clock <span class="fine-line"></span></div>

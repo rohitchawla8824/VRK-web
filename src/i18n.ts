@@ -89,8 +89,6 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   setText(root, '.showcase-copy h2', getMessage('showcaseTitle', language) as string);
   setText(root, '.showcase-copy > p', getMessage('showcaseDescription', language) as string);
   setText(root, '.showcase-copy .demo-tag', getMessage('showcaseDemoLabel', language) as string);
-  const monitoringImage = root.querySelector<HTMLImageElement>('.hero-monitoring-image');
-  if (monitoringImage) monitoringImage.alt = getMessage('monitoringImageAlt', language);
 
   setText(root, '.benefits .section-heading .eyebrow', getMessage('benefitsEyebrow', language) as string);
   setText(root, '.benefits .section-heading h2', getMessage('benefitsTitle', language) as string);

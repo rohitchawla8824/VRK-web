@@ -50,8 +50,8 @@
 }
 
 @keyframes vrk-radar-breathe {
-  from { opacity: .38; }
-  to { opacity: .78; }
+  from { opacity: .58; }
+  to { opacity: .92; }
 }
 
 /* Give the opaque instrument clearance from the headline at tablet widths. */
@@ -80,6 +80,6 @@
   }
 
   .vrk-radar-sweep {
-    transform: rotate(40deg);
+    transform: rotate(74deg);
   }
 }

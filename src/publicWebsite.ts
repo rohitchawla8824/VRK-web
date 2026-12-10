@@ -44,6 +44,64 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   applyLanguage(page, currentLanguage);
   enforceEnglishControls(page);
 
+  const coreCards = page.querySelector<HTMLElement>('.core-solutions-grid');
+  const corePreviewEvents = new AbortController();
+  const previewOptions = { signal: corePreviewEvents.signal };
+  coreCards?.querySelectorAll<HTMLDetailsElement>('.core-solution').forEach((card) => {
+    const summary = card.querySelector('summary');
+    const info = card.querySelector('.core-solution-info');
+    let openedOnTouch = false;
+    card.addEventListener('pointerenter', (event) => {
+      if (event.pointerType === 'mouse') card.open = true;
+    }, previewOptions);
+    card.addEventListener('pointerleave', (event) => {
+      if (event.pointerType === 'mouse' && !info?.contains(document.activeElement)) card.open = false;
+    }, previewOptions);
+    card.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
+      if (!card.matches(':hover')) card.open = false;
+    }, previewOptions);
+    summary?.addEventListener('pointerdown', (event) => {
+      openedOnTouch = event.pointerType === 'touch' && !card.open;
+      if (openedOnTouch) card.open = true;
+    }, previewOptions);
+    summary?.addEventListener('pointercancel', () => {
+      if (openedOnTouch) card.open = false;
+      openedOnTouch = false;
+    }, previewOptions);
+    summary?.addEventListener('click', (event) => {
+      if (openedOnTouch && event.detail > 0) event.preventDefault();
+      openedOnTouch = false;
+    }, previewOptions);
+    card.addEventListener('keydown', (event) => {
+      if (event.key !== 'Escape' || !card.open) return;
+      card.open = false;
+      summary?.focus();
+    }, previewOptions);
+  });
+  const corePrevious = page.querySelector<HTMLButtonElement>('[data-core-step="-1"]');
+  const coreNext = page.querySelector<HTMLButtonElement>('[data-core-step="1"]');
+  const updateCoreControls = () => {
+    if (!coreCards || !corePrevious || !coreNext) return;
+    corePrevious.disabled = coreCards.scrollLeft < 2;
+    coreNext.disabled = coreCards.scrollLeft + coreCards.clientWidth >= coreCards.scrollWidth - 2;
+  };
+  const moveCoreCards = (direction: number) => {
+    if (!coreCards) return;
+    const [first, second] = coreCards.children;
+    if (!first || !second) return;
+    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    coreCards.scrollBy({ left: direction * step, behavior: reducedMotion ? 'instant' : 'smooth' });
+  };
+  const showPreviousCoreCard = () => moveCoreCards(-1);
+  const showNextCoreCard = () => moveCoreCards(1);
+  corePrevious?.addEventListener('click', showPreviousCoreCard);
+  coreNext?.addEventListener('click', showNextCoreCard);
+  coreCards?.addEventListener('scroll', updateCoreControls, { passive: true });
+  window.addEventListener('resize', updateCoreControls);
+  updateCoreControls();
+
   const securityPlans = {
     monthly: { name: 'Monthly Plan', duration: '1 Month', durationHi: '1 महीने की सुरक्षा', price: 3000 },
     quarterly: { name: 'Quarterly Plan', duration: '3 Months', durationHi: '3 महीने की सुरक्षा', price: 9000 },
@@ -343,6 +401,11 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   document.head.append(canonical);
 
   return () => {
+    corePreviewEvents.abort();
+    corePrevious?.removeEventListener('click', showPreviousCoreCard);
+    coreNext?.removeEventListener('click', showNextCoreCard);
+    coreCards?.removeEventListener('scroll', updateCoreControls);
+    window.removeEventListener('resize', updateCoreControls);
     menuButton?.removeEventListener('click', toggleMenu);
     menu?.querySelectorAll('a').forEach((link) => link.removeEventListener('click', closeMenu));
     directChannelLinks.forEach((link) => link.removeEventListener('click', selectDirectChannel));

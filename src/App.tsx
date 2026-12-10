@@ -8,6 +8,7 @@ import '../site-extra.css?import';
 import '../theme.css?import';
 import '../brand-intro.css?import';
 import '../typography.css?import';
+import '../core-solutions.css?import';
 
 export default function App() {
   const page = useRef<HTMLDivElement>(null);

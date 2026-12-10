@@ -12,6 +12,14 @@ const en = {
   aboutDescription: 'Our team remotely monitors authorized surveillance systems, reviews activity, and provides timely alerts through the response process agreed with each customer. Every site is different. We begin by understanding yours.',
   values: ['✓  Safety and security', '✓  Professional monitoring', '✓  Technology-led operations', '✓  Timely communication'],
   servicesEyebrow: 'WHAT WE DO', servicesTitle: 'Security shaped around your site.',
+  coreTitleAccent: 'Our Core', coreTitleRest: 'Security Solutions',
+  coreSolutionTitles: ['24/7 CCTV Monitoring', 'Live Monitoring for Shops and Premises', 'Remote Property Surveillance', 'Smart CCTV Technology'],
+  coreSolutionDescriptions: [
+    'Our team can review authorized CCTV feeds around the clock and alert your designated contact when it spots suspicious activity.',
+    'Monitor entrances, sales floors and stock areas. Choose coverage for business hours, after closing, or both.',
+    'Keep an eye on your property while you are away. You choose which cameras we can access and whom we should contact.',
+    'Our team can assess your existing CCTV setup and suggest camera placement and monitoring options for your site.',
+  ],
   servicesDescription: 'Explore service areas with our team. Coverage and response procedures are confirmed during assessment.',
   serviceTitles: ['24/7 CCTV monitoring', 'Virtual security guard', 'Remote video surveillance', 'Activity alerts', 'Commercial property security', 'Residential property security', 'Office & warehouse monitoring', 'Customized solutions'],
   serviceDescriptions: [
@@ -41,6 +49,7 @@ const en = {
   showcaseEyebrow: 'A LOOK INSIDE THE CONCEPT', showcaseTitle: 'Awareness, at a glance.',
   showcaseDescription: 'A demonstration of the kind of information a monitoring workspace may present. All status labels are illustrative.',
   showcaseDemoLabel: 'DEMONSTRATION PREVIEW · FICTIONAL DATA',
+  monitoringImageAlt: 'Illustration of a security control room with operators viewing CCTV screens',
   benefitsEyebrow: 'WHY CHOOSE US', benefitsTitle: 'Security that fits the real world.',
   benefitsDescription: 'Thoughtful monitoring complements the people, procedures, and systems already in place.',
   benefitTitles: ['Around-the-clock options', 'People and technology', 'Timely communication', 'Flexible planning'],

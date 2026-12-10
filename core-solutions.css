@@ -1,0 +1,227 @@
+.core-solutions {
+  padding: clamp(56px, 7vw, 108px) 0;
+  background: #171719;
+  color: #fff;
+}
+
+.core-solutions-inner {
+  width: min(1460px, 92%);
+  margin-inline: auto;
+}
+
+.core-solutions h2 {
+  margin: 0 0 clamp(28px, 4vw, 54px);
+  text-align: center;
+  font-size: clamp(28px, 4vw, 54px);
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+[data-core-title-accent] {
+  color: #f05068;
+}
+
+html[data-theme="light"] .core-solutions {
+  background: #fff;
+  color: #18191d;
+}
+
+html[data-theme="light"] [data-core-title-accent] {
+  color: var(--red);
+}
+
+.core-solutions-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: clamp(12px, 2vw, 26px);
+  margin: 0;
+  padding: 4px;
+  list-style: none;
+}
+
+.core-solutions-grid > li {
+  display: flex;
+  min-width: 0;
+}
+
+.core-solution {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  aspect-ratio: 10 / 11;
+  min-height: 260px;
+  --card-padding: clamp(16px, 2vw, 30px);
+  overflow: hidden;
+  border-radius: 16px;
+  background: #27272a;
+  color: #fff;
+}
+
+.core-solution img,
+.core-solution::after {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+html[data-theme="light"] .core-solution {
+  box-shadow: 0 8px 20px #17171716;
+}
+
+html[data-theme="light"] .core-solution::after {
+  box-shadow: inset 0 -4px 0 var(--red);
+}
+
+.core-solution img {
+  z-index: -2;
+  object-fit: cover;
+}
+
+.core-solution::after {
+  z-index: -1;
+  content: '';
+  background: linear-gradient(to top, #070709 0%, #070709d9 21%, transparent 68%);
+}
+
+.core-solution[open]::after {
+  background: linear-gradient(180deg, #09090bd1, #09090be6);
+}
+
+.core-solution[open] img {
+  filter: blur(2px);
+  transform: scale(1.025);
+}
+
+.core-solution summary {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: var(--card-padding);
+  list-style: none;
+  cursor: pointer;
+}
+
+.core-solution summary::-webkit-details-marker {
+  display: none;
+}
+
+.core-solution:not([open]) summary {
+  position: absolute;
+  inset: 0;
+  align-items: flex-end;
+}
+
+.core-solution summary::after {
+  display: grid;
+  place-items: center;
+  flex: 0 0 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #fff;
+  content: '';
+  background-image: linear-gradient(#fff, #fff), linear-gradient(#fff, #fff);
+  background-size: 12px 2px, 2px 12px;
+  background-position: center;
+  background-repeat: no-repeat;
+}
+
+.core-solution[open] summary::after {
+  background-size: 12px 2px, 0 0;
+}
+
+.core-solution h3 {
+  margin: 0;
+  font-size: clamp(18px, 1.65vw, 26px);
+  line-height: 1.3;
+  font-weight: 700;
+}
+
+.core-solution summary:hover h3 {
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.core-solution summary:focus-visible {
+  outline-offset: -4px;
+}
+
+.core-solution-info {
+  padding: 0 var(--card-padding) var(--card-padding);
+}
+
+.core-solution .core-solution-info p {
+  margin: 0 0 12px;
+  color: #fff;
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.core-solution-info a {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 8px;
+  background: var(--red);
+  color: #fff;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.core-solution-info a:hover {
+  background: #a50d25;
+}
+
+.core-solutions-controls {
+  display: none;
+}
+
+@media (width < 1000px) {
+  .core-solutions-grid {
+    grid-template-columns: none;
+    grid-auto-columns: calc((100% - clamp(12px, 2vw, 26px)) / 2);
+    grid-auto-flow: column;
+    overflow-x: auto;
+    overscroll-behavior-inline: contain;
+    scroll-snap-type: x mandatory;
+    scroll-padding-inline: 4px;
+  }
+
+  .core-solutions-grid > li {
+    scroll-snap-align: start;
+  }
+
+  .core-solutions-controls {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .core-solutions-controls button {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--red);
+    color: #fff;
+    font-size: 26px;
+    line-height: 1;
+    cursor: pointer;
+  }
+
+  .core-solutions-controls button:disabled {
+    opacity: .4;
+    cursor: default;
+  }
+}
+
+@media (width < 570px) {
+  .core-solutions-grid {
+    grid-auto-columns: min(85%, 360px);
+  }
+}

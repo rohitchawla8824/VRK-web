@@ -68,6 +68,10 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   setText(root, '.services .section-heading > p', getMessage('servicesDescription', language) as string);
   setList(root, '.service-card h3', 'serviceTitles', language);
   setList(root, '.service-card p', 'serviceDescriptions', language);
+  setText(root, '[data-core-title-accent]', getMessage('coreTitleAccent', language));
+  setText(root, '[data-core-title-rest]', getMessage('coreTitleRest', language));
+  setList(root, '.core-solution h3', 'coreSolutionTitles', language);
+  setList(root, '.core-solution-info p', 'coreSolutionDescriptions', language);
 
   setText(root, '.industries .section-heading .eyebrow', getMessage('industriesEyebrow', language) as string);
   setText(root, '.industries .section-heading h2', getMessage('industriesTitle', language) as string);
@@ -85,6 +89,8 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   setText(root, '.showcase-copy h2', getMessage('showcaseTitle', language) as string);
   setText(root, '.showcase-copy > p', getMessage('showcaseDescription', language) as string);
   setText(root, '.showcase-copy .demo-tag', getMessage('showcaseDemoLabel', language) as string);
+  const monitoringImage = root.querySelector<HTMLImageElement>('.hero-monitoring-image');
+  if (monitoringImage) monitoringImage.alt = getMessage('monitoringImageAlt', language);
 
   setText(root, '.benefits .section-heading .eyebrow', getMessage('benefitsEyebrow', language) as string);
   setText(root, '.benefits .section-heading h2', getMessage('benefitsTitle', language) as string);

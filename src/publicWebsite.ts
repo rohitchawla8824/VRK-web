@@ -251,6 +251,21 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
 
   const menuButton = page.querySelector<HTMLButtonElement>('.menu-toggle');
   const menu = page.querySelector<HTMLElement>('.main-nav');
+  const languageSwitch = menu?.querySelector<HTMLElement>('.language-switch');
+  const languageNextSibling = languageSwitch?.nextElementSibling ?? null;
+  const mobileLanguageBar = page.querySelector<HTMLElement>('.mobile-language-bar');
+  const mobileHeader = window.matchMedia('(width < 960px)');
+
+  const placeLanguageSwitch = () => {
+    if (!languageSwitch || !menu || !mobileLanguageBar) return;
+    if (mobileHeader.matches) {
+      mobileLanguageBar.append(languageSwitch);
+    } else {
+      menu.insertBefore(languageSwitch, languageNextSibling);
+    }
+  };
+  placeLanguageSwitch();
+  mobileHeader.addEventListener('change', placeLanguageSwitch);
 
   const closeMenu = () => {
     menuButton?.setAttribute('aria-expanded', 'false');
@@ -407,6 +422,8 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
     coreCards?.removeEventListener('scroll', updateCoreControls);
     window.removeEventListener('resize', updateCoreControls);
     menuButton?.removeEventListener('click', toggleMenu);
+    mobileHeader.removeEventListener('change', placeLanguageSwitch);
+    if (languageSwitch && menu) menu.insertBefore(languageSwitch, languageNextSibling);
     menu?.querySelectorAll('a').forEach((link) => link.removeEventListener('click', closeMenu));
     directChannelLinks.forEach((link) => link.removeEventListener('click', selectDirectChannel));
     languageButtons.forEach((button) => button.removeEventListener('click', switchLanguage));

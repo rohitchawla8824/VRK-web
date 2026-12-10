@@ -32,9 +32,10 @@ html[data-theme="light"] [data-core-title-accent] {
 
 .core-solutions-grid {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: clamp(12px, 2vw, 26px);
-  margin: 0;
+  max-width: 1120px;
+  margin: 0 auto;
   padding: 4px;
   list-style: none;
 }

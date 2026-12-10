@@ -61,7 +61,9 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   setText(root, '.about-copy h2', getMessage('aboutTitle', language) as string);
   setText(root, '.about-copy .lead', getMessage('aboutLead', language) as string);
   setText(root, '.about-copy > p:not(.lead)', getMessage('aboutDescription', language) as string);
-  setList(root, '.value-list span', 'values', language);
+  setText(root, '.about-workflow-heading h3', getMessage('aboutWorkflowHeading', language));
+  setList(root, '.about-workflow-list h4', 'aboutWorkflowTitles', language);
+  setList(root, '.about-workflow-list p', 'aboutWorkflowDescriptions', language);
 
   setText(root, '.services .section-heading .eyebrow', getMessage('servicesEyebrow', language) as string);
   setText(root, '.services .section-heading h2', getMessage('servicesTitle', language) as string);
@@ -99,6 +101,8 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   setText(root, '.plans .section-heading .eyebrow', getMessage('plansEyebrow', language) as string);
   setText(root, '.plans .section-heading h2', getMessage('plansTitle', language) as string);
   setText(root, '.plans .section-heading > p', getMessage('plansDescription', language) as string);
+  setText(root, '#plan-installation-title', getMessage('installationChargeTitle', language));
+  setText(root, '.plan-installation-note > p', getMessage('installationChargeNotice', language));
   setList(root, '.plan-grid article > span', 'planNames', language);
   setList(root, '.plan-grid h3', 'planTitles', language);
   setList(root, '.plan-grid article > p', 'planDescriptions', language);
@@ -111,6 +115,7 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   setText(root, '.faq .section-heading .eyebrow', getMessage('faqEyebrow', language) as string);
   setText(root, '.faq .section-heading h2', getMessage('faqTitle', language) as string);
   setText(root, '.faq .section-heading > p', getMessage('faqDescription', language) as string);
+  setList(root, '.faq-list details > summary', 'faqQuestions', language);
   setList(root, '.faq-list details > p', 'faqAnswers', language);
 
   setText(root, '.contact-copy .eyebrow', getMessage('contactEyebrow', language) as string);

@@ -41,8 +41,8 @@ function enforceEnglishControls(page: HTMLElement) {
 export function setupPublicWebsite(page: HTMLDivElement | null) {
   if (!page) return;
 
-  const stopCctvDemo = setupCctvDemo(page);
   let currentLanguage: Language = getLanguage();
+  const cctvDemo = setupCctvDemo(page, currentLanguage);
   applyLanguage(page, currentLanguage);
   enforceEnglishControls(page);
 
@@ -105,10 +105,10 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   updateCoreControls();
 
   const securityPlans = {
-    monthly: { name: 'Monthly Plan', duration: '1 Month', durationHi: '1 महीने की सुरक्षा', price: 3000 },
-    quarterly: { name: 'Quarterly Plan', duration: '3 Months', durationHi: '3 महीने की सुरक्षा', price: 9000 },
-    'half-yearly': { name: 'Half-Yearly Plan', duration: '6 Months', durationHi: '6 महीने की सुरक्षा', price: 18000 },
-    annual: { name: 'Annual Plan', duration: '12 Months', durationHi: '12 महीने की सुरक्षा', price: 36000 },
+    monthly: { name: 'Monthly Plan', duration: '1 Month', price: 3000 },
+    quarterly: { name: 'Quarterly Plan', duration: '3 Months', price: 9000 },
+    'half-yearly': { name: 'Half-Yearly Plan', duration: '6 Months', price: 18000 },
+    annual: { name: 'Annual Plan', duration: '12 Months', price: 36000 },
   } as const;
   type PlanId = keyof typeof securityPlans;
 
@@ -125,23 +125,36 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   let lastPlanTrigger: HTMLElement | null = null;
 
   const formatRupees = (value: number) => `₹${value.toLocaleString('en-IN')}`;
+  const planLabels = [
+    ['.plan-selection-summary label', 'Selected Plan', 'चुनी हुई योजना'],
+    ['.plan-modal-fields label:has([name="name"])', 'Full name', 'पूरा नाम'],
+    ['.plan-modal-fields label:has([name="phone"])', 'Mobile number', 'मोबाइल नंबर'],
+    ['.plan-modal-fields label:has([name="email"])', 'Email address', 'ईमेल पता'],
+    ['.plan-modal-fields label:has([name="address"])', 'Property address', 'जहाँ सुरक्षा चाहिए, वहाँ का पता'],
+    ['.plan-modal-fields label:has([name="cameras"])', 'Number of cameras', 'कैमरों की संख्या'],
+    ['.plan-modal-fields label:has([name="requirements"])', 'Additional requirements', 'आपकी दूसरी जरूरतें'],
+  ];
   const updatePlanLanguage = () => {
     const isHindi = currentLanguage === 'hi';
     const heading = page.querySelector<HTMLElement>('[data-plans-heading]');
     const description = page.querySelector<HTMLElement>('[data-plans-description]');
-    if (heading) heading.textContent = isHindi ? 'अपनी जरूरत के अनुसार सुरक्षा योजना चुनें' : 'Choose the Security Plan that fits your needs';
+    if (heading) heading.textContent = isHindi ? getMessage('plansTitle', 'hi') : 'Choose the Security Plan that fits your needs';
     if (description) description.textContent = isHindi
-      ? 'अपनी पसंद की योजना चुनें और टीम को अपनी सुरक्षा जरूरत भेजें।'
+      ? getMessage('plansDescription', 'hi')
       : 'Choose a plan duration and submit your security requirements to our team.';
-    planCards.forEach((card) => {
-      const planId = card.dataset.planId as PlanId;
-      const plan = securityPlans[planId];
-      const durationCopy = card.querySelector<HTMLElement>('[data-plan-duration-copy]');
-      const duration = card.querySelector<HTMLElement>('[data-plan-duration]');
-      if (durationCopy) durationCopy.textContent = isHindi ? plan.durationHi : plan.duration;
-      if (duration) duration.textContent = isHindi ? plan.duration : `${plan.duration.toUpperCase()}`;
+    planLabels.forEach(([selector, en, hi]) => setLeadingLabel(planForm?.querySelector(selector) ?? null, isHindi ? hi : en));
+    const optional = planForm?.querySelector('.plan-modal-fields small');
+    if (optional) optional.textContent = isHindi ? '(भरना जरूरी नहीं)' : '(optional)';
+    const eyebrow = planModal?.querySelector('.plan-modal-heading .eyebrow');
+    if (eyebrow) eyebrow.textContent = isHindi ? 'सुरक्षा योजना के बारे में पूछें' : 'SECURITY PLAN ENQUIRY';
+    const close = planModal?.querySelector('.plan-modal-close');
+    close?.setAttribute('aria-label', isHindi ? 'सुरक्षा योजना का फॉर्म बंद करें' : 'Close plan enquiry');
+    planForm?.querySelectorAll('input').forEach((input) => {
+      input.setCustomValidity('');
     });
   };
+
+  planButtons.forEach((button) => { button.lang = 'en'; });
 
   const updatePlanSelection = (planId: PlanId) => {
     selectedPlan = planId;
@@ -156,7 +169,7 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
     if (planModalPrice) planModalPrice.textContent = formatRupees(plan.price);
     if (planWhatsApp) {
       const message = currentLanguage === 'hi'
-        ? `नमस्कार, मुझे Virtual Raksha Kavach की ${plan.durationHi.replace(' की सुरक्षा', '')} वाली ${formatRupees(plan.price)} की सुरक्षा योजना के बारे में जानकारी चाहिए। कृपया मुझसे संपर्क करें।`
+        ? `नमस्कार, मुझे Virtual Raksha Kavach की ${plan.name} (${plan.duration}, ${formatRupees(plan.price)}) के बारे में जानकारी चाहिए। कृपया मुझसे संपर्क करें।`
         : `Hello, I am interested in the Virtual Raksha Kavach ${plan.name} for ${plan.duration} at ${formatRupees(plan.price)}. Please contact me.`;
       planWhatsApp.href = `https://wa.me/917014438908?text=${encodeURIComponent(message)}`;
     }
@@ -190,6 +203,16 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
 
   planForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (currentLanguage === 'hi') {
+      planForm.querySelectorAll('input').forEach((input) => {
+        input.setCustomValidity('');
+        if (input.validity.valueMissing) input.setCustomValidity(getMessage('validationRequired', 'hi'));
+        else if (input.validity.typeMismatch) input.setCustomValidity(getMessage('validationEmail', 'hi'));
+        else if (input.name === 'cameras' && !input.validity.valid) {
+          input.setCustomValidity('कृपया कैमरों की संख्या 0 से 10000 के बीच पूर्ण अंक में भरें।');
+        }
+      });
+    }
     if (!planForm.reportValidity()) return;
     const plan = securityPlans[selectedPlan];
     const data = new FormData(planForm);
@@ -209,7 +232,7 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
     };
     const submitButton = planForm.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (submitButton) submitButton.disabled = true;
-    if (planModalStatus) planModalStatus.textContent = currentLanguage === 'hi' ? 'जानकारी भेजी जा रही है…' : 'Sending your enquiry…';
+    if (planModalStatus) planModalStatus.textContent = currentLanguage === 'hi' ? getMessage('formSending', 'hi') : 'Sending your enquiry…';
     try {
       const response = await fetch('/api/enquiries', {
         method: 'POST',
@@ -221,12 +244,14 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
         throw new Error(result?.message || 'Enquiry could not be submitted.');
       }
       if (planModalStatus) planModalStatus.textContent = currentLanguage === 'hi'
-        ? 'धन्यवाद। आपकी योजना जानकारी VRK टीम को भेज दी गई है।'
+        ? 'धन्यवाद। सुरक्षा योजना के बारे में आपकी पूछताछ हमारी टीम को भेज दी गई है।'
         : 'Thank you. Your plan enquiry was sent to the VRK team.';
       planForm.reset();
       updatePlanSelection(selectedPlan);
     } catch (error) {
-      if (planModalStatus) planModalStatus.textContent = error instanceof Error ? error.message : 'Enquiry could not be submitted.';
+      if (planModalStatus) planModalStatus.textContent = currentLanguage === 'hi'
+        ? 'आपकी पूछताछ नहीं भेजी जा सकी। फिर से कोशिश करें या WhatsApp Enquiry से हमसे संपर्क करें।'
+        : error instanceof Error ? error.message : 'Enquiry could not be submitted.';
     } finally {
       if (submitButton) submitButton.disabled = false;
     }
@@ -243,8 +268,10 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
     document.documentElement.style.scrollBehavior = 'auto';
     currentLanguage = nextLanguage;
     applyLanguage(page, currentLanguage);
+    cctvDemo?.setLanguage(currentLanguage);
     enforceEnglishControls(page);
     updatePlanLanguage();
+    if (planModal && !planModal.hidden) updatePlanSelection(selectedPlan);
     try { localStorage.setItem('vrk-language', currentLanguage); } catch { /* Keep the selected language for this visit. */ }
     window.scrollTo({ left: scrollX, top: scrollY, behavior: 'auto' });
     document.documentElement.style.scrollBehavior = previousScrollBehavior;
@@ -418,7 +445,7 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   document.head.append(canonical);
 
   return () => {
-    stopCctvDemo?.();
+    cctvDemo?.dispose();
     corePreviewEvents.abort();
     corePrevious?.removeEventListener('click', showPreviousCoreCard);
     coreNext?.removeEventListener('click', showNextCoreCard);

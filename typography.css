@@ -120,6 +120,23 @@ html:lang(hi) .faq-list details p {
   line-height: 1.75;
 }
 
+html:lang(hi) main .eyebrow,
+html:lang(hi) .plan-modal-heading .eyebrow,
+html:lang(hi) .enquiry-form .form-head {
+  letter-spacing: normal;
+}
+
+.security-plan-card,
+#plan-choice:lang(en),
+.plan-selection-summary [data-modal-duration],
+.plan-selection-summary [data-modal-price] {
+  font-family: var(--font-en);
+}
+
+.security-plan-card button:lang(en) {
+  font-family: var(--font-en);
+}
+
 .hero h1 {
   font-size: clamp(54px, 5vw, 76px);
   line-height: 1.08;
@@ -217,15 +234,29 @@ html:lang(hi) .hero h1 {
   font-size: 14px;
 }
 
+.site-footer .footer-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  padding-block: 13px;
+}
+
+.footer-bottom > a {
+  justify-self: end;
+}
+
+.footer-bottom .footer-developer-credit > span {
+  display: block;
+}
+
 .footer-developer-credit {
   display: flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   margin: 0;
-  padding-bottom: 13px;
   color: #b8b8bd;
   font: 400 13px/1.5 var(--font-en);
+  letter-spacing: normal;
   text-align: center;
 }
 
@@ -244,9 +275,15 @@ html:lang(hi) .hero h1 {
   color: #ef4d64;
 }
 
-@media (max-width: 420px) {
-  .footer-developer-credit {
-    padding-bottom: 0;
+@media (max-width: 760px) {
+  .site-footer .footer-bottom {
+    grid-template-columns: minmax(0, 1fr) auto;
+    row-gap: 8px;
+  }
+
+  .footer-bottom .footer-developer-credit {
+    grid-column: 1 / -1;
+    grid-row: 1;
   }
 }
 

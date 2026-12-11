@@ -11,6 +11,7 @@ import '../typography.css?import';
 import '../core-solutions.css?import';
 import '../hero-radar.css?import';
 import '../cctv-demo.css?import';
+import '../brand-artwork.css?import';
 
 export default function App() {
   const page = useRef<HTMLDivElement>(null);

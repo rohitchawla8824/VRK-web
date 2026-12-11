@@ -1,5 +1,6 @@
 import en from './translations.en';
 import hi from './translations.hi';
+import { applyArtworkLanguage } from './brandArtwork';
 
 export type Language = 'hi' | 'en';
 type Catalog = { [K in keyof typeof en]: (typeof en)[K] extends readonly string[] ? readonly string[] : string };
@@ -40,6 +41,7 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   document.documentElement.lang = language;
   document.documentElement.dataset.language = language;
   if (!root) return;
+  applyArtworkLanguage(root, language);
   document.title = getMessage('seoTitle', language) as string;
   const description = document.querySelector<HTMLMetaElement>(descriptionMeta);
   const ogTitle = document.querySelector<HTMLMetaElement>(titleMeta);
@@ -56,6 +58,9 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
     heroTitle.replaceChildren(document.createTextNode(getMessage('heroTitleFirst', language) as string), document.createElement('br'), emphasis);
   }
   setText(root, '.hero-copy > p', getMessage('heroDescription', language) as string);
+  setText(root, '[data-monitoring-availability]', language === 'hi'
+    ? '24/7 निगरानी कंपनी के नियमों और शर्तों के अनुसार उपलब्ध है।'
+    : 'Monitoring options available around the clock');
 
   setText(root, '.about-copy .eyebrow', getMessage('aboutEyebrow', language) as string);
   setText(root, '.about-copy h2', getMessage('aboutTitle', language) as string);
@@ -106,10 +111,8 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   setText(root, '.plans .section-heading h2', getMessage('plansTitle', language) as string);
   setText(root, '.plans .section-heading > p', getMessage('plansDescription', language) as string);
   setText(root, '#plan-installation-title', getMessage('installationChargeTitle', language));
-  setText(root, '.plan-installation-note > p', getMessage('installationChargeNotice', language));
-  setList(root, '.plan-grid article > span', 'planNames', language);
-  setList(root, '.plan-grid h3', 'planTitles', language);
-  setList(root, '.plan-grid article > p', 'planDescriptions', language);
+  setText(root, '[data-installation-notice]', getMessage('installationChargeNotice', language));
+  setText(root, '[data-installation-estimate]', getMessage('installationChargeEstimate', language));
   setList(root, '.plan-grid ul li', 'planFeatures', language, true);
 
   setText(root, '.careers .eyebrow', getMessage('careersEyebrow', language) as string);
@@ -125,6 +128,8 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   setText(root, '.contact-copy .eyebrow', getMessage('contactEyebrow', language) as string);
   setText(root, '.contact-copy h2', getMessage('contactTitle', language) as string);
   setText(root, '.contact-copy > p', getMessage('contactDescription', language) as string);
+  setText(root, '.enquiry-form .form-head > b', language === 'hi' ? 'पूछताछ' : 'ENQUIRY');
+  setText(root, '.enquiry-form .form-head > span', language === 'hi' ? 'संपर्क फॉर्म' : 'PUBLIC CONTACT');
 
   root.querySelectorAll<HTMLLabelElement>('.form-grid label').forEach((label, index) => {
     const textNode = Array.from(label.childNodes).find((node) => node.nodeType === Node.TEXT_NODE);

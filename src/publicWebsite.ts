@@ -1,4 +1,5 @@
 import { ENGLISH_UI } from './englishUi';
+import { setupCctvDemo } from './cctvDemo';
 import { applyLanguage, getLanguage, getMessage, type Language } from './i18n';
 
 function setLeadingLabel(element: Element | null, label: string) {
@@ -25,7 +26,7 @@ function enforceEnglishControls(page: HTMLElement) {
   setLeadingLabel(page.querySelector('.hero-actions .button-red'), ENGLISH_UI.actions.getProtected);
   setLeadingLabel(page.querySelector('.hero-actions .button-ghost'), ENGLISH_UI.actions.exploreServices);
   page.querySelectorAll('.service-card > a').forEach((link) => setLeadingLabel(link, ENGLISH_UI.actions.enquire));
-  setLeadingLabel(page.querySelector('.showcase-copy .button'), ENGLISH_UI.actions.discussSetup);
+  setLeadingLabel(page.querySelector('.showcase-copy .button'), ENGLISH_UI.actions.getProtected);
   page.querySelectorAll('.plan-grid article > a').forEach((link) => setLeadingLabel(link, ENGLISH_UI.actions.requestQuote));
   setLeadingLabel(page.querySelector('.careers-inner > a'), ENGLISH_UI.actions.askAboutCareers);
   setLeadingLabel(page.querySelector('#enquiry-form button[type="submit"]'), ENGLISH_UI.actions.sendEnquiry);
@@ -40,6 +41,7 @@ function enforceEnglishControls(page: HTMLElement) {
 export function setupPublicWebsite(page: HTMLDivElement | null) {
   if (!page) return;
 
+  const stopCctvDemo = setupCctvDemo(page);
   let currentLanguage: Language = getLanguage();
   applyLanguage(page, currentLanguage);
   enforceEnglishControls(page);
@@ -416,6 +418,7 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   document.head.append(canonical);
 
   return () => {
+    stopCctvDemo?.();
     corePreviewEvents.abort();
     corePrevious?.removeEventListener('click', showPreviousCoreCard);
     coreNext?.removeEventListener('click', showNextCoreCard);

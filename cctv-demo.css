@@ -1,0 +1,218 @@
+.console.cctv-demo {
+  min-width: 0;
+  border-radius: 12px;
+  border-color: #343438;
+  background: #111113;
+  color: #f7f7f7;
+  box-shadow: 0 15px 35px #1112;
+}
+
+.cctv-console-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cctv-console-brand,
+.cctv-console-mode {
+  display: block;
+}
+
+.cctv-console-brand {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cctv-console-mode {
+  margin-top: 2px;
+  color: #ff9aab;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.cctv-console-heading button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #626268;
+  border-radius: 6px;
+  background: #222225;
+  color: #fff;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.cctv-console-heading button:hover {
+  background: #353539;
+}
+
+.cctv-feeds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+
+.cctv-camera {
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 6px;
+  background: #1d1d20;
+}
+
+.cctv-camera-screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  background: #171719;
+}
+
+.cctv-camera-screen video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cctv-camera-screen::after {
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(0deg, #0003 0 1px, transparent 1px 4px);
+  opacity: .35;
+  pointer-events: none;
+  content: "";
+}
+
+.cctv-camera-hud,
+.cctv-camera-badge {
+  position: absolute;
+  z-index: 1;
+  background: #0a0a0cf0;
+  color: #fff;
+  font: 700 clamp(9px, 1vw, 11px) / 1.4 monospace;
+  white-space: nowrap;
+}
+
+.cctv-camera-hud {
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+}
+
+.cctv-camera-hud i {
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: #ff3657;
+  opacity: .55;
+  vertical-align: 1px;
+}
+
+.cctv-demo.is-playing .cctv-camera-hud i {
+  animation: cctv-recording 1.6s ease-in-out infinite alternate;
+}
+
+.cctv-camera-badge {
+  left: 4px;
+  bottom: 5px;
+  padding: 1px 5px;
+  border-left: 2px solid #ff3657;
+  border-radius: 2px;
+}
+
+.cctv-camera figcaption {
+  padding: 5px 7px;
+  color: #e6e6e8;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.cctv-console-data {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+  padding-top: 10px;
+  border-top: 1px solid #343438;
+}
+
+.cctv-data-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #f0f0f2;
+  font-weight: 700;
+}
+
+.cctv-console-data,
+.cctv-console-data p {
+  font-size: 11px;
+  line-height: 1.5;
+  color: #d0d0d5;
+}
+
+.cctv-console-data p {
+  margin: 0;
+}
+
+.cctv-console-data .cctv-notice {
+  color: #ff9aab;
+}
+
+.cctv-console-data ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.cctv-console-data time {
+  color: #ff9aab;
+  font-family: monospace;
+}
+
+html[data-theme="light"] .cctv-demo {
+  color: #19191c;
+}
+
+html[data-theme="light"] .cctv-data-label {
+  color: #19191c;
+}
+
+html[data-theme="light"] .cctv-console-data {
+  border-color: #d6d6da;
+}
+
+html[data-theme="light"] .cctv-console-data,
+html[data-theme="light"] .cctv-console-data p {
+  color: #48484d;
+}
+
+html[data-theme="light"] .cctv-console-mode,
+html[data-theme="light"] .cctv-console-data .cctv-notice,
+html[data-theme="light"] .cctv-console-data time {
+  color: #a7122a;
+}
+
+@keyframes cctv-recording {
+  from { opacity: .45; }
+  to { opacity: 1; }
+}
+
+@media (max-width: 460px) {
+  .cctv-console-data {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cctv-demo.is-playing .cctv-camera-hud i {
+    animation: none;
+    opacity: 1;
+  }
+}

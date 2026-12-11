@@ -124,8 +124,7 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
 
   setText(root, '.contact-copy .eyebrow', getMessage('contactEyebrow', language) as string);
   setText(root, '.contact-copy h2', getMessage('contactTitle', language) as string);
-  setText(root, '.contact-copy > p:not(.helpline)', getMessage('contactDescription', language) as string);
-  setText(root, '.helpline small', language === 'hi' ? 'समय: रात 9:30 से सुबह 6:00 बजे' : 'Hours: 9:30 PM–6:00 AM');
+  setText(root, '.contact-copy > p', getMessage('contactDescription', language) as string);
 
   root.querySelectorAll<HTMLLabelElement>('.form-grid label').forEach((label, index) => {
     const textNode = Array.from(label.childNodes).find((node) => node.nodeType === Node.TEXT_NODE);

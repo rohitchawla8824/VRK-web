@@ -98,7 +98,8 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
 
   setText(root, '.showcase-copy .eyebrow', getMessage('showcaseEyebrow', language) as string);
   setText(root, '.showcase-copy h2', getMessage('showcaseTitle', language) as string);
-  setText(root, '.showcase-copy > p', getMessage('showcaseDescription', language) as string);
+  setText(root, '[data-showcase-description]', getMessage('showcaseDescription', language));
+  setText(root, '[data-showcase-support]', getMessage('showcaseSupport', language));
   setText(root, '.showcase-copy .demo-tag', getMessage('showcaseDemoLabel', language) as string);
 
   setText(root, '.benefits .section-heading .eyebrow', getMessage('benefitsEyebrow', language) as string);

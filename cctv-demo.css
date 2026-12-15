@@ -6,7 +6,204 @@
   color: #f7f7f7;
   box-shadow: 0 15px 35px #1112;
 }
+.console.cctv-demo {
+  min-width: 0;
+  border-radius: 12px;
+  border-color: #343438;
+  background: #111113;
+  color: #f7f7f7;
+  box-shadow: 0 15px 35px #1112;
+}
 
+.cctv-console-heading,
+.cctv-preview-toolbar,
+.cctv-preview-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cctv-console-brand {
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.cctv-console-heading button,
+.cctv-preview-actions button {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid #626268;
+  border-radius: 6px;
+  background: #222225;
+  color: #fff;
+  font: 600 12px/1.3 var(--font-en);
+  cursor: pointer;
+}
+
+.cctv-console-heading button:hover,
+.cctv-preview-actions button:hover {
+  background: #353539;
+}
+
+.cctv-feeds {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.cctv-camera {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid #47474c;
+  border-radius: 8px;
+  background: #1d1d20;
+  color: #fff;
+}
+
+.cctv-camera.is-selected {
+  border-color: #fa526e;
+  box-shadow: 0 0 0 1px #fa526e;
+}
+
+.cctv-camera-trigger {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  text-align: start;
+  cursor: pointer;
+}
+
+.cctv-camera-trigger:focus-visible {
+  outline-offset: -3px;
+}
+
+.cctv-camera-screen {
+  display: block;
+  aspect-ratio: 16 / 9;
+  background: #141416;
+}
+
+.cctv-camera-withheld {
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  text-align: center;
+  color: #d9d9de;
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+.cctv-camera-screen video,
+.cctv-preview-media video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+.cctv-camera-caption,
+.cctv-camera-badge {
+  display: block;
+  font-family: var(--font-en);
+  line-height: 1.35;
+}
+
+.cctv-camera-caption {
+  padding: 5px 7px 2px;
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.cctv-camera-badge {
+  padding: 0 7px 6px;
+  color: #e6e6e8;
+  font-size: 9px;
+}
+
+.cctv-camera-badge::before {
+  content: "";
+  display: inline-block;
+  width: 5px;
+  height: 5px;
+  margin-inline-end: 5px;
+  border-radius: 50%;
+  background: #ff3657;
+  vertical-align: 1px;
+}
+
+.cctv-demo .cctv-feedback {
+  margin: 8px 0 0;
+  font-size: 12px;
+}
+
+.cctv-preview {
+  width: min(960px, calc(100% - 24px));
+  max-height: calc(100dvh - 24px);
+  padding: 12px;
+  border: 1px solid #55555b;
+  border-radius: 10px;
+  background: #151517;
+  color: #fff;
+}
+
+.cctv-preview::backdrop {
+  background: #000b;
+}
+
+.cctv-preview-toolbar h3 {
+  margin: 0 0 5px;
+  color: #fff;
+  font: 700 16px/1.3 var(--font-en);
+}
+
+.cctv-preview-toolbar .cctv-camera-badge {
+  padding-inline: 0;
+}
+
+.cctv-preview-media {
+  margin-top: 8px;
+}
+
+.cctv-preview-media video {
+  max-height: calc(100dvh - 135px);
+  background: #000;
+}
+
+.cctv-preview.is-expanded {
+  inset: 0;
+  width: 100%;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  border-radius: 0;
+}
+
+.cctv-preview.is-expanded .cctv-preview-media video {
+  height: calc(100dvh - 135px);
+}
+
+.cctv-preview-content:fullscreen {
+  padding: 12px;
+  background: #151517;
+  color: #fff;
+}
+
+html[data-theme="light"] .cctv-demo {
+  color: #19191c;
+}
+
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .cctv-camera { transition: border-color .18s ease, box-shadow .18s ease; }
+  .cctv-camera:has(button:hover) { border-color: #fa526e; }
+}
 .cctv-console-heading {
   display: flex;
   align-items: center;
@@ -77,17 +274,7 @@
   object-fit: contain;
 }
 
-.cctv-camera-screen::after {
-  position: absolute;
-  inset: 0;
-  background: repeating-linear-gradient(0deg, #0003 0 1px, transparent 1px 4px);
-  opacity: .35;
-  pointer-events: none;
-  content: "";
-}
-
-.cctv-camera-hud,
-.cctv-camera-badge {
+.cctv-camera-hud {
   position: absolute;
   z-index: 1;
   background: #0a0a0cf0;
@@ -117,14 +304,6 @@
 
 .cctv-demo.is-playing .cctv-camera-hud i {
   animation: cctv-recording 1.6s ease-in-out infinite alternate;
-}
-
-.cctv-camera-badge {
-  left: 4px;
-  bottom: 5px;
-  padding: 1px 5px;
-  border-left: 2px solid #ff3657;
-  border-radius: 2px;
 }
 
 .cctv-camera figcaption {

@@ -1,0 +1,55 @@
+.site-header::after {
+  position: absolute;
+  inset-inline: 0;
+  bottom: 0;
+  height: 2px;
+  background: #f02d4c;
+  transform: scaleX(var(--page-scroll-progress, 0));
+  transform-origin: left center;
+  pointer-events: none;
+  content: "";
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-scroll-entering:not(.brand-artwork):not(.artwork-copy) {
+    animation: public-scroll-enter 520ms cubic-bezier(.2, .7, .25, 1);
+  }
+
+  @media (width < 960px) {
+    .site-header .main-nav {
+      transform: translateY(-10px);
+      transition: opacity 200ms ease, transform 240ms cubic-bezier(.2, .7, .25, 1),
+        visibility 0s linear 240ms;
+    }
+
+    .site-header .main-nav.open {
+      transform: translateY(0);
+      transition-delay: 0s;
+    }
+
+    .site-header .main-nav > a {
+      opacity: 0;
+      translate: 0 -5px;
+      transition: opacity 140ms ease, translate 210ms cubic-bezier(.2, .7, .25, 1),
+        background-color 200ms ease, color 200ms ease;
+    }
+
+    .site-header .main-nav.open > a {
+      opacity: 1;
+      translate: none;
+      transition-delay: var(--mobile-nav-stagger, 0ms), var(--mobile-nav-stagger, 0ms), 0ms, 0ms;
+    }
+
+    .site-header .main-nav.open > a:focus-visible {
+      opacity: 1;
+      translate: none;
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
+  }
+}
+
+@keyframes public-scroll-enter {
+  from { opacity: .52; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

@@ -54,7 +54,7 @@ export const siteMarkup = String.raw`
         <a href="#about" class="scroll-hint">SCROLL TO EXPLORE <span>↓</span></a>
       </section>
       <section class="about about-company section-pad" id="about" aria-labelledby="about-company-title">
-        <div class="about-copy reveal">
+        <div class="about-copy artwork-copy reveal">
           <span class="eyebrow red">${en.aboutEyebrow}</span>
           <h2 id="about-company-title">${en.aboutTitle}</h2>
           <p class="lead">${en.aboutLead}</p>
@@ -74,7 +74,7 @@ export const siteMarkup = String.raw`
       </section>
       <section class="brand-tagline" aria-labelledby="brand-tagline-title">
         <div class="section-wrap brand-artwork-layout">
-          <div class="reveal">
+          <div class="artwork-copy reveal">
             <h2 id="brand-tagline-title"><span data-tagline-first>${en.brandTaglineFirst}</span> <span data-tagline-second>${en.brandTaglineSecond}</span></h2>
             <p>${en.brandTaglineSupport}</p>
           </div>
@@ -118,7 +118,8 @@ export const siteMarkup = String.raw`
           <div class="showcase-copy reveal">
             <span class="eyebrow red">${en.showcaseEyebrow}</span>
             <h2>${en.showcaseTitle}</h2>
-            <p>${en.showcaseDescription}</p>
+            <p data-showcase-description>${en.showcaseDescription}</p>
+            <p data-showcase-support>${en.showcaseSupport}</p>
             <span class="demo-tag">${en.showcaseDemoLabel}</span>
             <a class="button button-red" href="#contact">Get Protected <span aria-hidden="true">↗</span></a>
           </div>
@@ -137,7 +138,7 @@ export const siteMarkup = String.raw`
           </div>
           <aside class="plan-installation-note" aria-labelledby="plan-installation-title">
             ${artworkFigure('installation')}
-            <div class="plan-installation-copy">
+            <div class="plan-installation-copy artwork-copy">
               <h3 id="plan-installation-title">${en.installationChargeTitle}</h3>
               <p data-installation-notice>${en.installationChargeNotice}</p>
               <p data-installation-estimate>${en.installationChargeEstimate}</p>

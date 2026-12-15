@@ -293,6 +293,74 @@ html:lang(hi) .hero h1 {
   }
 }
 
+@media (prefers-reduced-motion: no-preference) {
+  .footer-developer-credit strong {
+    position: relative;
+    isolation: isolate;
+    animation: developer-signature-glow 7s ease-in-out infinite paused;
+  }
+
+  .footer-developer-credit strong::before,
+  .footer-developer-credit strong::after {
+    position: absolute;
+    inset-inline: 0;
+    pointer-events: none;
+    opacity: 0;
+    content: "";
+  }
+
+  .footer-developer-credit strong::before {
+    inset-block: -.1em;
+    z-index: -1;
+    background: linear-gradient(105deg, transparent 42%, #ef4d6438 50%, transparent 58%)
+      no-repeat 100% 0 / 280% 100%;
+    animation: developer-signature-sweep 7s ease-in-out infinite paused;
+  }
+
+  .footer-developer-credit strong::after {
+    bottom: -2px;
+    height: 1px;
+    border-radius: 1px;
+    background: #ef4d64;
+    transform: scaleX(0);
+    transform-origin: left;
+    animation: developer-signature-line 7s ease-in-out infinite paused;
+  }
+
+  .footer-developer-credit svg {
+    animation: developer-signature-icon 7s ease-in-out infinite paused;
+  }
+
+  .footer-developer-credit.is-signature-visible strong,
+  .footer-developer-credit.is-signature-visible strong::before,
+  .footer-developer-credit.is-signature-visible strong::after,
+  .footer-developer-credit.is-signature-visible svg {
+    animation-play-state: running;
+  }
+}
+
+@keyframes developer-signature-glow {
+  0%, 26%, 100% { text-shadow: none; }
+  11% { text-shadow: 0 0 8px #ef4d6480; }
+}
+
+@keyframes developer-signature-sweep {
+  0% { background-position: 100% 0; opacity: 0; }
+  5% { opacity: 1; }
+  22%, 100% { background-position: 0 0; opacity: 0; }
+}
+
+@keyframes developer-signature-line {
+  0% { transform: scaleX(0); opacity: 0; }
+  14% { transform: scaleX(1); opacity: .9; }
+  26%, 100% { transform: scaleX(1); opacity: 0; }
+}
+
+@keyframes developer-signature-icon {
+  0%, 26%, 100% { filter: none; }
+  11% { filter: drop-shadow(0 0 3px #ef4d64b3) brightness(1.18); }
+}
+
 .faq.section-pad {
   padding-top: clamp(44px, 6vw, 80px);
 }

@@ -90,3 +90,83 @@
   .brand-artwork picture { transition: box-shadow .2s ease; }
   .brand-artwork:hover picture { box-shadow: 0 14px 34px #0004; }
 }
+
+@media (prefers-reduced-motion: no-preference) {
+  .brand-artwork,
+  .artwork-copy {
+    --aperture-duration: 850ms;
+    --aperture-ease: cubic-bezier(.22, 1, .36, 1);
+  }
+
+  .brand-artwork {
+    --aperture-mask: inset(0 0 0 100%);
+    --aperture-zoom: 1.04;
+    --aperture-travel: 8px 0;
+  }
+
+  .brand-artwork[data-artwork="controlRoom"] {
+    --aperture-mask: inset(0 100% 0 0);
+    --aperture-travel: -8px 0;
+  }
+
+  .brand-artwork.is-scroll-entering picture {
+    overflow: clip;
+  }
+
+  .brand-artwork.is-scroll-entering img {
+    animation: artwork-aperture var(--aperture-duration) var(--aperture-ease);
+  }
+
+  .artwork-copy {
+    --aperture-text-delay: 120ms;
+    --aperture-text-travel: 25px;
+  }
+
+  .artwork-copy.is-scroll-entering > :is(h2, h3, p) {
+    animation: artwork-copy-enter var(--aperture-duration) var(--aperture-ease)
+      var(--aperture-text-delay) backwards;
+  }
+
+  @media (max-width: 760px) {
+    .brand-artwork,
+    .artwork-copy {
+      --aperture-duration: 550ms;
+    }
+
+    .brand-artwork,
+    .brand-artwork[data-artwork="controlRoom"] {
+      --aperture-mask: inset(100% 0 0 0);
+      --aperture-zoom: 1.02;
+      --aperture-travel: 0 6px;
+    }
+
+    .artwork-copy {
+      --aperture-text-delay: 80ms;
+      --aperture-text-travel: 15px;
+    }
+  }
+}
+
+@keyframes artwork-aperture {
+  from {
+    clip-path: var(--aperture-mask);
+    scale: var(--aperture-zoom);
+    translate: var(--aperture-travel);
+  }
+  to {
+    clip-path: inset(0);
+    scale: 1;
+    translate: 0 0;
+  }
+}
+
+@keyframes artwork-copy-enter {
+  from {
+    opacity: .55;
+    translate: 0 var(--aperture-text-travel);
+  }
+  to {
+    opacity: 1;
+    translate: 0 0;
+  }
+}

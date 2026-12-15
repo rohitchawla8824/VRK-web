@@ -1,5 +1,7 @@
 import { ENGLISH_UI } from './englishUi';
 import { setupCctvDemo } from './cctvDemo';
+import { setupProcessSteps } from './processSteps';
+import { setupScrollReveals } from './scrollMotion';
 import { applyLanguage, getLanguage, getMessage, type Language } from './i18n';
 
 function setLeadingLabel(element: Element | null, label: string) {
@@ -45,6 +47,8 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   const cctvDemo = setupCctvDemo(page, currentLanguage);
   applyLanguage(page, currentLanguage);
   enforceEnglishControls(page);
+  const disposeProcessSteps = setupProcessSteps(page);
+  const disposeScrollReveals = setupScrollReveals(page);
 
   const coreCards = page.querySelector<HTMLElement>('.core-solutions-grid');
   const corePreviewEvents = new AbortController();
@@ -90,11 +94,18 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   };
   const moveCoreCards = (direction: number) => {
     if (!coreCards) return;
-    const [first, second] = coreCards.children;
-    if (!first || !second) return;
-    const step = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+    const current = coreCards.scrollLeft;
+    const max = coreCards.scrollWidth - coreCards.clientWidth;
+    const inset = parseFloat(getComputedStyle(coreCards).scrollPaddingInlineStart) || 0;
+    const origin = coreCards.getBoundingClientRect().left + coreCards.clientLeft + inset;
+    const stops = Array.from(coreCards.children, card =>
+      Math.min(max, Math.max(0, current + card.getBoundingClientRect().left - origin)));
+    const stop = direction > 0
+      ? stops.find(position => position > current + 2)
+      : stops.reverse().find(position => position < current - 2);
+    if (stop === undefined) return;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    coreCards.scrollBy({ left: direction * step, behavior: reducedMotion ? 'instant' : 'smooth' });
+    coreCards.scrollTo({ left: stop, behavior: reducedMotion ? 'instant' : 'smooth' });
   };
   const showPreviousCoreCard = () => moveCoreCards(-1);
   const showNextCoreCard = () => moveCoreCards(1);
@@ -278,12 +289,15 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   };
   languageButtons.forEach((button) => button.addEventListener('click', switchLanguage));
 
+  const header = page.querySelector<HTMLElement>('.site-header');
   const menuButton = page.querySelector<HTMLButtonElement>('.menu-toggle');
   const menu = page.querySelector<HTMLElement>('.main-nav');
   const languageSwitch = menu?.querySelector<HTMLElement>('.language-switch');
   const languageNextSibling = languageSwitch?.nextElementSibling ?? null;
   const mobileLanguageBar = page.querySelector<HTMLElement>('.mobile-language-bar');
   const mobileHeader = window.matchMedia('(width < 960px)');
+  const menuLinks = menu?.querySelectorAll<HTMLAnchorElement>(':scope > a');
+  menuLinks?.forEach((link, index) => link.style.setProperty('--mobile-nav-stagger', `${index * 24}ms`));
 
   const placeLanguageSwitch = () => {
     if (!languageSwitch || !menu || !mobileLanguageBar) return;
@@ -293,21 +307,35 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
       menu.insertBefore(languageSwitch, languageNextSibling);
     }
   };
-  placeLanguageSwitch();
-  mobileHeader.addEventListener('change', placeLanguageSwitch);
-
   const closeMenu = () => {
     menuButton?.setAttribute('aria-expanded', 'false');
     menuButton?.setAttribute('aria-label', 'Open menu');
     menu?.classList.remove('open');
+    if (menu) menu.inert = mobileHeader.matches;
   };
   const toggleMenu = () => {
     if (!menuButton || !menu) return;
-    const open = menuButton.getAttribute('aria-expanded') !== 'true';
-    menuButton.setAttribute('aria-expanded', String(open));
-    menuButton.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
-    menu.classList.toggle('open', open);
+    if (menuButton.getAttribute('aria-expanded') === 'true') {
+      closeMenu();
+      return;
+    }
+    menu.inert = false;
+    menuButton.setAttribute('aria-expanded', 'true');
+    menuButton.setAttribute('aria-label', 'Close menu');
+    menu.classList.add('open');
   };
+  const syncMobileHeader = () => {
+    placeLanguageSwitch();
+    closeMenu();
+  };
+  const handleMenuEscape = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape' || menuButton?.getAttribute('aria-expanded') !== 'true') return;
+    closeMenu();
+    menuButton.focus();
+  };
+  syncMobileHeader();
+  mobileHeader.addEventListener('change', syncMobileHeader);
+  header?.addEventListener('keydown', handleMenuEscape);
   menuButton?.addEventListener('click', toggleMenu);
   menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
 
@@ -344,6 +372,10 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   let scrollFrame = 0;
   const updateActiveSection = () => {
     scrollFrame = 0;
+    const { scrollHeight, clientHeight } = document.documentElement;
+    const scrollRange = scrollHeight - clientHeight;
+    const progress = scrollRange > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollRange)) : 0;
+    header?.style.setProperty('--page-scroll-progress', String(progress));
     const offset = 130;
     let currentHash = '#home';
     const sections = sectionLinks
@@ -367,20 +399,27 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   window.addEventListener('scroll', handleScroll, { passive: true });
   window.addEventListener('hashchange', hashChange);
   window.addEventListener('resize', handleScroll);
+  const pageSizeObserver = new ResizeObserver(handleScroll);
+  pageSizeObserver.observe(page);
   hashChange();
   updateActiveSection();
 
-  const observer = new IntersectionObserver((entries) => {
-    entries.forEach((entry) => {
-      if (!entry.isIntersecting) return;
-      entry.target.classList.add('is-visible');
-      observer.unobserve(entry.target);
-    });
-  }, { threshold: 0.12 });
-  page.querySelectorAll('.reveal').forEach((element) => {
-    element.classList.add('will-reveal');
-    observer.observe(element);
+  const developerCredit = page.querySelector<HTMLElement>('.footer-developer-credit');
+  const signatureObserver = new IntersectionObserver(([entry]) => {
+    developerCredit?.classList.toggle('is-signature-visible', entry.isIntersecting);
   });
+  const replaySignature = (event: PointerEvent) => {
+    if (event.pointerType !== 'mouse' || !developerCredit?.classList.contains('is-signature-visible')) return;
+    developerCredit.getAnimations({ subtree: true }).forEach(animation => {
+      if (animation instanceof CSSAnimation && animation.animationName.startsWith('developer-signature-')) {
+        animation.currentTime = 0;
+      }
+    });
+  };
+  if (developerCredit) {
+    signatureObserver.observe(developerCredit);
+    developerCredit.addEventListener('pointerenter', replaySignature);
+  }
 
   const year = page.querySelector('#year');
   if (year) year.textContent = String(new Date().getFullYear());
@@ -446,13 +485,19 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
 
   return () => {
     cctvDemo?.dispose();
+    disposeProcessSteps?.();
+    disposeScrollReveals?.();
     corePreviewEvents.abort();
     corePrevious?.removeEventListener('click', showPreviousCoreCard);
     coreNext?.removeEventListener('click', showNextCoreCard);
     coreCards?.removeEventListener('scroll', updateCoreControls);
     window.removeEventListener('resize', updateCoreControls);
     menuButton?.removeEventListener('click', toggleMenu);
-    mobileHeader.removeEventListener('change', placeLanguageSwitch);
+    mobileHeader.removeEventListener('change', syncMobileHeader);
+    header?.removeEventListener('keydown', handleMenuEscape);
+    header?.style.removeProperty('--page-scroll-progress');
+    if (menu) menu.inert = false;
+    menuLinks?.forEach(link => link.style.removeProperty('--mobile-nav-stagger'));
     if (languageSwitch && menu) menu.insertBefore(languageSwitch, languageNextSibling);
     menu?.querySelectorAll('a').forEach((link) => link.removeEventListener('click', closeMenu));
     directChannelLinks.forEach((link) => link.removeEventListener('click', selectDirectChannel));
@@ -462,7 +507,10 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
     window.removeEventListener('hashchange', hashChange);
     window.removeEventListener('resize', handleScroll);
     if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
-    observer.disconnect();
+    pageSizeObserver.disconnect();
+    signatureObserver.disconnect();
+    developerCredit?.removeEventListener('pointerenter', replaySignature);
+    developerCredit?.classList.remove('is-signature-visible');
     form?.removeEventListener('submit', submitEnquiry);
     form?.removeEventListener('input', clearFieldValidation);
     form?.removeEventListener('change', clearFieldValidation);

@@ -12,6 +12,8 @@ import '../core-solutions.css?import';
 import '../hero-radar.css?import';
 import '../cctv-demo.css?import';
 import '../brand-artwork.css?import';
+import '../process-steps.css?import';
+import '../scroll-motion.css?import';
 
 export default function App() {
   const page = useRef<HTMLDivElement>(null);

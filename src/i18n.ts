@@ -124,7 +124,7 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   setText(root, '.faq .section-heading h2', getMessage('faqTitle', language) as string);
   setText(root, '.faq .section-heading > p', getMessage('faqDescription', language) as string);
   setList(root, '.faq-list details > summary', 'faqQuestions', language);
-  setList(root, '.faq-list details > p', 'faqAnswers', language);
+  setList(root, '.faq-list .faq-answer > p', 'faqAnswers', language);
 
   setText(root, '.contact-copy .eyebrow', getMessage('contactEyebrow', language) as string);
   setText(root, '.contact-copy h2', getMessage('contactTitle', language) as string);

@@ -2,6 +2,7 @@ import { ENGLISH_UI } from './englishUi';
 import { setupCctvDemo } from './cctvDemo';
 import { setupProcessSteps } from './processSteps';
 import { setupScrollReveals } from './scrollMotion';
+import { setupFaq } from './faq';
 import { applyLanguage, getLanguage, getMessage, type Language } from './i18n';
 
 function setLeadingLabel(element: Element | null, label: string) {
@@ -49,6 +50,7 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   enforceEnglishControls(page);
   const disposeProcessSteps = setupProcessSteps(page);
   const disposeScrollReveals = setupScrollReveals(page);
+  const disposeFaq = setupFaq(page);
 
   const coreCards = page.querySelector<HTMLElement>('.core-solutions-grid');
   const corePreviewEvents = new AbortController();
@@ -487,6 +489,7 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
     cctvDemo?.dispose();
     disposeProcessSteps?.();
     disposeScrollReveals?.();
+    disposeFaq?.();
     corePreviewEvents.abort();
     corePrevious?.removeEventListener('click', showPreviousCoreCard);
     coreNext?.removeEventListener('click', showNextCoreCard);

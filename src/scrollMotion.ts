@@ -10,7 +10,7 @@ export function setupScrollReveals(page: ParentNode) {
     '.industry-grid > div',
     '.benefit-list > article',
     '.plan-grid > article',
-    '.faq-list',
+    '.faq-list > details',
     '.footer-grid > div',
   ].join(', '));
 
@@ -39,7 +39,12 @@ export function setupScrollReveals(page: ParentNode) {
   // Keep the current reveal armed until the element has materially left the viewport.
   const exit = new IntersectionObserver(entries => {
     entries.forEach(({ target, isIntersecting }) => {
-      if (!isIntersecting) target.classList.remove('is-scroll-entering');
+      if (isIntersecting) return;
+      if (target.matches('.faq')) {
+        target.querySelectorAll('.faq-list > details').forEach(row => row.classList.remove('is-scroll-entering'));
+      } else {
+        target.classList.remove('is-scroll-entering');
+      }
     });
   }, { rootMargin: '28px 0px' });
 
@@ -54,8 +59,10 @@ export function setupScrollReveals(page: ParentNode) {
       }
     }
     enter.observe(target);
-    exit.observe(target);
+    if (!target.matches('.faq-list > details')) exit.observe(target);
   });
+  const faq = page.querySelector('.faq');
+  if (faq) exit.observe(faq);
 
   return () => {
     imageEvents.abort();

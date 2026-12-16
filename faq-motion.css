@@ -1,0 +1,108 @@
+.faq-list {
+  --faq-ease: cubic-bezier(.22, 1, .36, 1);
+  --faq-duration: 600ms;
+  --faq-stagger: 100ms;
+  --faq-travel: 19px;
+}
+
+.faq-list .faq-answer {
+  overflow: hidden;
+}
+
+.faq-list > details > summary {
+  position: relative;
+  isolation: isolate;
+}
+
+.faq-list > details > summary::before,
+.faq-list > details > summary::after {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  width: 11px;
+  height: 11px;
+  background-repeat: no-repeat;
+  background-position: center;
+  pointer-events: none;
+  content: "";
+}
+
+.faq-list > details > summary::before {
+  background-image: linear-gradient(var(--red), var(--red));
+  background-size: 1.5px 100%;
+  transform: translateY(-50%) scaleY(1);
+}
+
+.faq-list > details > summary::after,
+.faq-list > details[open] > summary::after {
+  background-image: linear-gradient(var(--red), var(--red));
+  background-size: 100% 1.5px;
+  transform: translateY(-50%);
+  content: "";
+}
+
+.faq-list > details[open]:not(.is-faq-closing) > summary::before {
+  transform: translateY(-50%) scaleY(0);
+}
+
+.faq-list > details {
+  position: relative;
+}
+
+.faq-list > details::before {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 100%;
+  background: linear-gradient(90deg, #c8102e0b, transparent 70%);
+  opacity: 0;
+  pointer-events: none;
+  content: "";
+}
+
+.faq-list > details::after {
+  position: absolute;
+  inset: 0 auto 0 -5px;
+  width: 2px;
+  background: var(--red);
+  transform: scaleY(0);
+  transform-origin: top;
+  pointer-events: none;
+  content: "";
+}
+
+.faq-list > details[open]:not(.is-faq-closing)::before {
+  opacity: 1;
+}
+
+.faq-list > details[open]:not(.is-faq-closing)::after {
+  transform: scaleY(1);
+}
+
+@media (max-width: 760px) {
+  .faq-list {
+    --faq-duration: 470ms;
+    --faq-stagger: 75ms;
+    --faq-travel: 12px;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .faq-list > details > summary::before,
+  .faq-list > details::after {
+    transition: transform 380ms var(--faq-ease);
+  }
+
+  .faq-list > details::before {
+    transition: opacity 380ms var(--faq-ease);
+  }
+
+  .faq-list > details.is-scroll-entering > summary:not(:focus-visible) {
+    animation: faq-question-enter var(--faq-duration) var(--faq-ease)
+      calc(var(--faq-index) * var(--faq-stagger)) backwards;
+  }
+}
+
+@keyframes faq-question-enter {
+  from { opacity: .55; translate: 0 var(--faq-travel); }
+  to { opacity: 1; translate: 0 0; }
+}

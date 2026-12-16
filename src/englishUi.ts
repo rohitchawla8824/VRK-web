@@ -1,7 +1,7 @@
 export const ENGLISH_UI = Object.freeze({
   navigation: {
     home: 'Home', about: 'About', services: 'Services', process: 'How It Works',
-    plans: 'Security Plans', careers: 'Careers', contact: 'Contact Us', portal: 'Portal Login',
+    plans: 'Security Plans', careers: 'Careers', contact: 'Contact Us', portal: 'Login',
     quote: 'Get a Quote',
   },
   actions: {

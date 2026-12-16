@@ -11,7 +11,7 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  .is-scroll-entering:not(.brand-artwork):not(.artwork-copy) {
+  .is-scroll-entering:not(.brand-artwork):not(.artwork-copy):not(.faq-list > details) {
     animation: public-scroll-enter 520ms cubic-bezier(.2, .7, .25, 1);
   }
 

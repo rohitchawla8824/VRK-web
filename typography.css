@@ -200,6 +200,21 @@ html:lang(hi) .hero h1 {
   font-size: 15px;
 }
 
+.nav-login > span,
+.footer-portal-login > span {
+  text-align: center;
+}
+
+/* Reserve the original label width so both login buttons keep their existing dimensions. */
+.nav-login > span::before,
+.footer-portal-login > span::before {
+  display: block;
+  height: 0;
+  visibility: hidden;
+  white-space: nowrap;
+  content: "Portal Login";
+}
+
 .button,
 .service-card > a,
 .plan-grid article > a {
@@ -384,7 +399,7 @@ html:lang(hi) .hero h1 {
   transform: translateY(-50%);
 }
 
-.faq-list details > p {
+.faq-list .faq-answer > p {
   color: #56585e;
 }
 

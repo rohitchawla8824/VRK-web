@@ -14,6 +14,7 @@ import '../cctv-demo.css?import';
 import '../brand-artwork.css?import';
 import '../process-steps.css?import';
 import '../scroll-motion.css?import';
+import '../faq-motion.css?import';
 
 export default function App() {
   const page = useRef<HTMLDivElement>(null);

@@ -54,9 +54,21 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   const heroTitle = root.querySelector<HTMLElement>('.hero h1');
   if (heroTitle) {
     const emphasis = document.createElement('em');
-    emphasis.textContent = getMessage('heroTitleSecond', language) as string;
-    heroTitle.replaceChildren(document.createTextNode(getMessage('heroTitleFirst', language) as string), document.createElement('br'), emphasis);
+    const first = getMessage('brandTaglineFirst', language) as string;
+    const second = getMessage('brandTaglineSecond', language) as string;
+    const line = document.createElement('span');
+    line.textContent = first;
+    const accentStart = language === 'en' ? second.lastIndexOf(' ') + 1 : 0;
+    emphasis.textContent = second.slice(accentStart);
+    heroTitle.replaceChildren(line);
+    if (accentStart) {
+      const middle = document.createElement('span');
+      middle.textContent = second.slice(0, accentStart).trimEnd();
+      heroTitle.append(' ', middle);
+    }
+    heroTitle.append(' ', emphasis);
   }
+  setText(root, '[data-hero-motto]', `${getMessage('heroTitleFirst', language)} ${getMessage('heroTitleSecond', language)}`);
   setText(root, '.hero-copy > p', getMessage('heroDescription', language) as string);
   setText(root, '[data-monitoring-availability]', language === 'hi'
     ? '24/7 निगरानी कंपनी के नियमों और शर्तों के अनुसार उपलब्ध है।'

@@ -15,11 +15,19 @@ const faqItems = en.faqQuestions.map((question, index) =>
 
 export const siteMarkup = String.raw`
     <div class="brand-intro" id="brand-intro" role="dialog" aria-modal="true" aria-label="Virtual Raksha Kavach introduction" aria-hidden="true">
+      <div class="intro-grid" aria-hidden="true"></div>
+      <div class="intro-radar" aria-hidden="true"><span></span><i></i><b></b></div>
+      <div class="intro-pulse pulse-a" aria-hidden="true"></div>
+      <div class="intro-pulse pulse-b" aria-hidden="true"></div>
+      <div class="intro-scan" aria-hidden="true"></div>
       <div class="intro-content">
         <div class="intro-logo-mask"><img class="intro-logo" src="/virtuallogo-intro.png" width="575" height="758" alt="Virtual Raksha Kavach shield and camera logo" fetchpriority="high" decoding="async" /></div>
+        <div class="intro-brand-name" role="img" aria-label="Virtual Raksha Kavach"></div>
         <p class="intro-tagline">Your Security. Our Responsibility.</p>
+        <span class="intro-accent-line" aria-hidden="true"></span>
       </div>
       <button class="intro-skip" id="intro-skip" type="button">Skip intro <span aria-hidden="true">↗</span></button>
+      <span class="intro-coordinates" aria-hidden="true">VRK / SECURITY SYSTEM INITIALIZING</span>
     </div>
     <header class="site-header">
       <a class="brand" href="#home" aria-label="Virtual Raksha Kavach home"><img src="/virtuallogo-intro.png" width="575" height="758" decoding="async" alt="Virtual Raksha Kavach shield and camera logo" /><span><b>Virtual <span class="brand-accent">Raksha</span> Kavach</b><small>SECURITY · WITH PURPOSE</small></span></a>

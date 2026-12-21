@@ -29,17 +29,40 @@ class BrandIntro {
       this.overlay.classList.add('is-running');
       document.documentElement.classList.remove('vrk-intro-pending');
       document.documentElement.classList.add('vrk-intro-active');
+      this.buildStaggeredName('VIRTUAL RAKSHA KAVACH');
       this.skipButton?.addEventListener('click', this.finish);
       document.addEventListener('keydown', this.onKeyDown);
       this.skipButton?.focus({ preventScroll: true });
-      this.timers.push(window.setTimeout(this.beginExit, 650));
-      this.timers.push(window.setTimeout(() => this.finish(), 900));
+      this.timers.push(window.setTimeout(this.beginExit, 2500));
+      this.timers.push(window.setTimeout(this.finish, 3000));
     } catch {
       this.finish();
     }
     return () => this.finish();
   };
 
+
+  private buildStaggeredName(name: string) {
+    const target = this.overlay?.querySelector('.intro-brand-name');
+    if (!target) return;
+    target.replaceChildren();
+    let index = 0;
+    for (const [wordIndex, word] of name.split(' ').entries()) {
+      if (wordIndex) target.append(document.createTextNode(' '));
+      const wordElement = document.createElement('span');
+      wordElement.className = 'intro-word';
+      wordElement.setAttribute('aria-hidden', 'true');
+      for (const character of word) {
+        const letter = document.createElement('span');
+        letter.className = 'intro-letter';
+        letter.textContent = character;
+        letter.style.setProperty('--letter-delay', `${1.95 + index * 0.008}s`);
+        wordElement.append(letter);
+        index += 1;
+      }
+      target.append(wordElement);
+    }
+  }
 
   private beginExit = () => {
     if (this.finished || !this.overlay) return;

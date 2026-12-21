@@ -2,16 +2,16 @@ import type { Language } from './i18n';
 
 const artwork = {
   controlRoom: {
-    file: '89445',
-    width: 1536,
-    height: 1398,
-    variants: [480, 768, 1152, 1536],
-    sizes: '(max-width: 860px) 90vw, (max-width: 1366px) 42vw, 570px',
+    file: 'vrk-live-monitoring',
+    width: 1672,
+    height: 941,
+    variants: [640, 960, 1672],
+    sizes: '(max-width: 899px) 90vw, (max-width: 1440px) 47vw, 660px',
     en: {
-      alt: 'Illustration of uniformed Virtual Raksha Kavach operators reviewing CCTV monitors in a control room.',
+      alt: 'Uniformed Virtual Raksha Kavach team monitoring shops and homes on CCTV screens, with Mehrangarh Fort visible through the control-room window.',
     },
     hi: {
-      alt: 'एक चित्र जिसमें Virtual Raksha Kavach की वर्दी पहने लोग निगरानी कक्ष में सीसीटीवी स्क्रीन देख रहे हैं।',
+      alt: 'Virtual Raksha Kavach की वर्दी में टीम सीसीटीवी स्क्रीन पर दुकानों और घरों की निगरानी कर रही है। खिड़की से मेहरानगढ़ किला दिख रहा है।',
     },
   },
   jodhpur: {
@@ -45,6 +45,11 @@ const artwork = {
 export function artworkFigure(key: keyof typeof artwork) {
   const { file, width, height, variants, sizes, en } = artwork[key];
   const path = `/brand-artwork/${file}`;
+  if (key === 'controlRoom') {
+    return `<figure class="brand-artwork about-monitoring-photo" data-artwork="${key}">
+      <img src="${path}.webp" srcset="${path}-640.webp 640w, ${path}-960.webp 960w, ${path}.webp ${width}w" sizes="${sizes}" width="${width}" height="${height}" loading="lazy" decoding="async" alt="${en.alt}">
+    </figure>`;
+  }
   const srcset = variants.map(size => `${path}-${size}.webp ${size}w`).join(', ');
   return `<figure class="brand-artwork reveal" data-artwork="${key}">
     <picture>

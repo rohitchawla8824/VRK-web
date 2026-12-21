@@ -14,24 +14,46 @@ import {
 } from 'lucide-react';
 
 type Language = 'en' | 'hi';
-type PropertyType = 'Home' | 'Shop' | 'Office' | 'Warehouse' | 'Other';
 
-const propertyOptions: Array<{ value: PropertyType; en: string; hi: string; icon: typeof House }> = [
-  { value: 'Home', en: 'Home', hi: 'घर', icon: House },
-  { value: 'Shop', en: 'Shop', hi: 'दुकान', icon: Store },
-  { value: 'Office', en: 'Office', hi: 'दफ़्तर', icon: Building2 },
-  { value: 'Warehouse', en: 'Warehouse', hi: 'गोदाम', icon: Warehouse },
-  { value: 'Other', en: 'Other', hi: 'अन्य', icon: Grid2X2 },
-];
+const propertyOptions = {
+  Home: {
+    icon: House, image: 'home-surveillance.webp',
+    en: { label: 'Home', title: 'Home Surveillance', description: 'Protect your home, family and surroundings with intelligent security monitoring.' },
+    hi: { label: 'घर', title: 'घर की निगरानी', description: 'कैमरों से अपने घर, परिवार और आसपास के क्षेत्र की सुरक्षा करें।' },
+  },
+  Shop: {
+    icon: Store, image: 'shop-surveillance.webp',
+    en: { label: 'Shop', title: 'Shop Surveillance', description: 'Keep your business, inventory and customers protected with reliable surveillance.' },
+    hi: { label: 'दुकान', title: 'दुकान की निगरानी', description: 'अपनी दुकान, सामान और ग्राहकों की सुरक्षा के लिए भरोसेमंद निगरानी पाएं।' },
+  },
+  Office: {
+    icon: Building2, image: 'office-surveillance.webp',
+    en: { label: 'Office', title: 'Office Surveillance', description: 'Monitor your workplace, employees and important access points.' },
+    hi: { label: 'दफ़्तर', title: 'दफ़्तर की निगरानी', description: 'काम की जगह, कर्मचारियों और मुख्य प्रवेश द्वारों पर नज़र रखें।' },
+  },
+  Warehouse: {
+    icon: Warehouse, image: 'warehouse-surveillance.webp',
+    en: { label: 'Warehouse', title: 'Warehouse Surveillance', description: 'Secure your inventory, storage areas and loading zones with continuous monitoring.' },
+    hi: { label: 'गोदाम', title: 'गोदाम की निगरानी', description: 'माल, भंडारण और लोडिंग वाले हिस्सों की लगातार निगरानी करें।' },
+  },
+  Other: {
+    icon: Grid2X2, image: 'other-surveillance.webp',
+    en: { label: 'Other', title: 'Custom Surveillance', description: 'Get a customized security solution designed around your specific requirements.' },
+    hi: { label: 'अन्य', title: 'ज़रूरत के अनुसार निगरानी', description: 'अपनी जगह और ज़रूरत के अनुसार सुरक्षा व्यवस्था चुनें।' },
+  },
+} as const;
+
+type PropertyType = keyof typeof propertyOptions;
+const propertyTypes = Object.keys(propertyOptions) as PropertyType[];
 
 const copy = {
   en: {
-    location: 'JODHPUR / RAJASHTHAN',
-    description: 'Tell us what you need to protect. Our team will help you choose camera coverage and explain the costs.',
+    location: 'JODHPUR / RAJASTHAN',
     headingFirst: 'Your security,',
     headingSecond: 'our priority.',
     formTitle: 'Request a security quote',
     propertyLegend: 'What would you like to protect?',
+    otherProperty: 'Specify your property type',
     name: 'Full name',
     phone: 'Mobile number',
     city: 'City or location',
@@ -55,15 +77,16 @@ const copy = {
       message: 'Tell us about the areas or hours you need covered.',
       email: 'name@example.com',
       company: 'Company or business name',
+      otherProperty: 'e.g. Hospital, School, Hotel, Factory, Farmhouse',
     },
   },
   hi: {
     location: 'जोधपुर / राजस्थान',
-    description: 'हमें बताइए कि आपको कहाँ निगरानी चाहिए। हमारी टीम आपसे बात करके सही सेवा और खर्च की जानकारी देगी।',
     headingFirst: 'आपकी सुरक्षा,',
     headingSecond: 'हमारी ज़िम्मेदारी।',
     formTitle: 'सुरक्षा सेवा की जानकारी लें',
     propertyLegend: 'आपको कहाँ निगरानी चाहिए?',
+    otherProperty: 'अपनी जगह का प्रकार बताएं',
     name: 'पूरा नाम',
     phone: 'मोबाइल नंबर',
     city: 'शहर या इलाका',
@@ -87,6 +110,7 @@ const copy = {
       message: 'किन जगहों पर और किस समय निगरानी चाहिए?',
       email: 'name@example.com',
       company: 'कंपनी या दुकान का नाम',
+      otherProperty: 'जैसे अस्पताल, स्कूल, होटल, फैक्ट्री, फार्महाउस',
     },
   },
 } as const;
@@ -96,6 +120,8 @@ export function EnquirySection() {
     localStorage.getItem('vrk-language') === 'en' ? 'en' : 'hi',
   );
   const [property, setProperty] = useState<PropertyType>('Home');
+  const [lastLoadedProperty, setLastLoadedProperty] = useState<PropertyType>('Home');
+  const [loadedImages, setLoadedImages] = useState<Partial<Record<PropertyType, boolean>>>({});
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState('');
@@ -103,6 +129,12 @@ export function EnquirySection() {
   const submittingRef = useRef(false);
   const formRef = useRef<HTMLFormElement>(null);
   const t = copy[language];
+  const surveillance = propertyOptions[property][language];
+  const visibleProperty = loadedImages[property] ? property : lastLoadedProperty;
+
+  useEffect(() => {
+    if (loadedImages[property]) setLastLoadedProperty(property);
+  }, [loadedImages, property]);
 
   useEffect(() => {
     const handleLanguageChange = (event: Event) => {
@@ -120,13 +152,14 @@ export function EnquirySection() {
 
     const form = event.currentTarget;
     const data = new FormData(form);
+    const otherProperty = String(data.get('otherProperty') || '').trim();
     const consent = form.querySelector<HTMLInputElement>('input[name="consent"]');
     const payload = {
       name: String(data.get('name') || ''),
       phone: String(data.get('phone') || ''),
       email: String(data.get('email') || ''),
       company: String(data.get('company') || ''),
-      property,
+      property: property === 'Other' && otherProperty ? `Other: ${otherProperty}` : property,
       location: String(data.get('location') || ''),
       service: String(data.get('service') || ''),
       message: String(data.get('message') || ''),
@@ -178,7 +211,27 @@ export function EnquirySection() {
               {t.headingFirst}<br />
               <em>{t.headingSecond}</em>
             </h2>
-            <p className="vrk-contact-description">{t.description}</p>
+          </div>
+          <div className="vrk-surveillance-photos" aria-hidden="true">
+            {propertyTypes.map((type) => (
+              <img
+                key={type}
+                className={type === visibleProperty && loadedImages[type] ? 'is-visible' : undefined}
+                src={`/images/enquiry/${propertyOptions[type].image}`}
+                width={512}
+                height={512}
+                alt=""
+                loading="lazy"
+                decoding="async"
+                onLoad={() => setLoadedImages((loaded) => ({ ...loaded, [type]: true }))}
+              />
+            ))}
+          </div>
+          <div className="vrk-contact-info">
+            <div className="vrk-surveillance-summary" aria-live="polite" aria-atomic="true">
+              <h3 className="vrk-surveillance-heading">{surveillance.title}</h3>
+              <p className="vrk-contact-description">{surveillance.description}</p>
+            </div>
             <div className="vrk-contact-links">
               <a href="tel:+917014438908"><Phone aria-hidden="true" /><span>+91 70144 38908</span></a>
               <a href="mailto:virtualrakshakavach@gmail.com"><Mail aria-hidden="true" /><span>virtualrakshakavach@gmail.com</span></a>
@@ -202,20 +255,21 @@ export function EnquirySection() {
           <fieldset className="vrk-property-fieldset">
             <legend>{t.propertyLegend}</legend>
             <div className="vrk-property-grid">
-              {propertyOptions.map((option) => {
+              {propertyTypes.map((type) => {
+                const option = propertyOptions[type];
                 const Icon = option.icon;
-                const selected = property === option.value;
+                const selected = property === type;
                 return (
-                  <label className={`vrk-property-option${selected ? ' is-selected' : ''}`} key={option.value}>
+                  <label className={`vrk-property-option${selected ? ' is-selected' : ''}`} key={type}>
                     <input
                       type="radio"
                       name="property"
-                      value={option.value}
+                      value={type}
                       checked={selected}
-                      onChange={() => setProperty(option.value)}
+                      onChange={() => setProperty(type)}
                     />
                     <Icon aria-hidden="true" />
-                    <span>{language === 'hi' ? option.hi : option.en}</span>
+                    <span>{option[language].label}</span>
                   </label>
                 );
               })}
@@ -223,6 +277,12 @@ export function EnquirySection() {
           </fieldset>
 
           <div className="vrk-form-grid">
+            <div className="vrk-other-property" hidden={property !== 'Other'}>
+              <label>
+                <span>{t.otherProperty}</span>
+                <input name="otherProperty" maxLength={73} disabled={property !== 'Other'} placeholder={t.placeholders.otherProperty} />
+              </label>
+            </div>
             <label>
               <span>{t.name}</span>
               <input name="name" autoComplete="name" maxLength={100} required placeholder={t.placeholders.name} />

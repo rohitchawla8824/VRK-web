@@ -6,6 +6,7 @@ import { startBrandIntro } from './BrandIntro';
 import { setupPublicWebsite } from './publicWebsite';
 import { applyLanguage, getLanguage } from './i18n';
 import '../cinema.css';
+import '../brand-intro.css';
 import '../cctv-demo.css';
 import '../faq-motion.css';
 import '../process-steps.css';

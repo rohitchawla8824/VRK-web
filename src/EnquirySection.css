@@ -1,7 +1,7 @@
 .vrk-enquiry {
   width: 100%;
   padding: 16px 0 0;
-  background: #f3f4f6;
+  background: #f3f4f670;
   scroll-margin-top: 82px;
 }
 
@@ -13,43 +13,59 @@
   grid-template-columns: 39% 61%;
   overflow: hidden;
   border-radius: 20px;
-  background: #fff;
   box-shadow: 0 14px 46px rgba(21, 24, 39, .08);
   animation: vrk-enquiry-enter .55s cubic-bezier(.22, 1, .36, 1) both;
 }
 
 .vrk-contact-panel {
-  position: relative;
-  isolation: isolate;
+  --panel-inset: 10%;
   min-width: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 54px 10% 34px;
+  padding-block: 36px 30px;
   overflow: hidden;
   color: #fff;
   background: #090c13;
 }
 
-.vrk-contact-panel::before {
+.vrk-contact-panel > :not(.vrk-surveillance-photos) {
+  padding-inline: var(--panel-inset);
+}
+
+.vrk-surveillance-photos {
+  position: relative;
+  isolation: isolate;
+  flex-shrink: 0;
+  height: clamp(245px, 24vw, 300px);
+  overflow: hidden;
+  background: #171c25 url("/images/enquiry/vrk-villa.webp") right 46% / cover no-repeat;
+}
+
+.vrk-surveillance-photos img {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: right 42%;
+  opacity: 0;
+  transition: opacity .16s ease-out;
+}
+
+.vrk-surveillance-photos img.is-visible {
+  opacity: 1;
+}
+
+.vrk-surveillance-photos::after {
   content: "";
   position: absolute;
   inset: 0;
-  z-index: -2;
-  background: url("/images/enquiry/vrk-villa.webp") 85% center / cover no-repeat;
-  animation: vrk-image-reveal .9s cubic-bezier(.22, 1, .36, 1) both;
+  pointer-events: none;
+  background: linear-gradient(180deg, #090c13 0%, transparent 22%, transparent 78%, #090c13 100%);
 }
 
-.vrk-contact-panel::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  background:
-    linear-gradient(180deg, rgba(9, 12, 19, .94) 0%, rgba(9, 12, 19, .64) 42%, rgba(9, 12, 19, .82) 68%, #090c13 100%);
-}
-
-.vrk-contact-panel .vrk-contact-heading {
+.vrk-contact-panel :is(.vrk-contact-heading, .vrk-surveillance-heading) {
   color: #fff;
 }
 
@@ -86,9 +102,17 @@
   font-style: normal;
 }
 
+.vrk-surveillance-summary {
+  min-height: 112px;
+}
+
+.vrk-contact-panel .vrk-surveillance-heading {
+  font-size: 1.25rem;
+}
+
 .vrk-contact-description {
   max-width: 330px;
-  margin: 20px 0 24px;
+  margin: 8px 0 16px;
   font-size: 15px;
   line-height: 1.65;
 }
@@ -130,7 +154,8 @@
 .vrk-contact-bottom {
   display: grid;
   gap: 14px;
-  margin-top: 42px;
+  margin-top: auto;
+  padding-top: 22px;
 }
 
 .vrk-direct-channels {
@@ -177,7 +202,7 @@
   min-width: 0;
   padding: 44px 7% 38px;
   color: #15171c;
-  background: #fff;
+  background: #ffffff65;
 }
 
 .vrk-enquiry-form h1 {
@@ -209,6 +234,7 @@
 }
 
 .vrk-property-option {
+  position: relative;
   min-width: 0;
   min-height: 84px;
   display: flex;
@@ -224,11 +250,18 @@
   transition: border-color .18s ease, background .18s ease, color .18s ease, transform .18s ease, box-shadow .18s ease;
 }
 
-.vrk-property-option input {
+.vrk-enquiry .vrk-property-option input[type="radio"] {
   position: absolute;
-  width: 1px;
-  height: 1px;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
   opacity: 0;
+  cursor: pointer;
+  touch-action: manipulation;
 }
 
 .vrk-property-option svg {
@@ -257,7 +290,7 @@
 }
 
 .vrk-property-option.is-selected {
-  border: 1.5px solid #c50e2d;
+  border-color: #c50e2d;
   background: #fff5f6;
   color: #c50e2d;
   box-shadow: inset 0 0 0 .5px #c50e2d;
@@ -276,6 +309,10 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 16px 18px;
+}
+
+.vrk-other-property {
+  grid-column: 1 / -1;
 }
 
 .vrk-form-grid label {
@@ -493,11 +530,6 @@
   to { opacity: 1; transform: translateY(0); }
 }
 
-@keyframes vrk-image-reveal {
-  from { opacity: .35; transform: scale(1.015); }
-  to { opacity: 1; transform: scale(1); }
-}
-
 @keyframes vrk-spin {
   to { transform: rotate(360deg); }
 }
@@ -513,12 +545,12 @@
   }
 
   .vrk-contact-panel {
-    min-height: 430px;
-    padding: 44px 8% 32px;
+    --panel-inset: 8%;
+    padding-block: 28px;
   }
 
-  .vrk-contact-panel::before {
-    background-position: 74% center;
+  .vrk-surveillance-photos {
+    height: clamp(220px, 63vw, 280px);
   }
 
   .vrk-contact-heading {
@@ -528,10 +560,6 @@
 
   .vrk-contact-description {
     max-width: 500px;
-  }
-
-  .vrk-contact-bottom {
-    margin-top: 28px;
   }
 
   .vrk-enquiry-form {
@@ -546,8 +574,8 @@
   }
 
   .vrk-contact-panel {
-    min-height: 390px;
-    padding: 34px 22px 24px;
+    --panel-inset: 22px;
+    padding-block: 22px;
   }
 
   .vrk-contact-heading {
@@ -557,7 +585,6 @@
   }
 
   .vrk-contact-description {
-    margin: 16px 0 18px;
     font-size: 14px;
   }
 
@@ -611,7 +638,10 @@
     width: calc(100% - 16px);
   }
 
-  .vrk-contact-panel,
+  .vrk-contact-panel {
+    --panel-inset: 16px;
+  }
+
   .vrk-enquiry-form {
     padding-inline: 16px;
   }
@@ -627,12 +657,12 @@
 
 @media (prefers-reduced-motion: reduce) {
   .vrk-enquiry-card,
-  .vrk-contact-panel::before,
   .vrk-spinner {
     animation: none;
   }
 
   .vrk-property-option,
+  .vrk-surveillance-photos img,
   .vrk-details-content,
   .vrk-submit,
   .vrk-details-toggle svg {

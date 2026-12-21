@@ -10,8 +10,9 @@ import {
   Grid2X2,
   ChevronDown,
   ArrowRight,
-  Check,
 } from 'lucide-react';
+import { clearEnquiryValidation, createEnquirySubmission, enquiryPayload, validateEnquiry } from './enquiryApi';
+import { confirmEnquiry, EnquiryConfirmation } from './EnquiryConfirmation';
 
 type Language = 'en' | 'hi';
 
@@ -125,9 +126,8 @@ export function EnquirySection() {
   const [detailsOpen, setDetailsOpen] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [status, setStatus] = useState('');
-  const [statusKind, setStatusKind] = useState<'idle' | 'success' | 'error'>('idle');
   const submittingRef = useRef(false);
-  const formRef = useRef<HTMLFormElement>(null);
+  const sendEnquiry = useRef(createEnquirySubmission());
   const t = copy[language];
   const surveillance = propertyOptions[property][language];
   const visibleProperty = loadedImages[property] ? property : lastLoadedProperty;
@@ -148,53 +148,20 @@ export function EnquirySection() {
   const submitEnquiry = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     if (submittingRef.current) return;
-    if (!event.currentTarget.reportValidity()) return;
-
     const form = event.currentTarget;
-    const data = new FormData(form);
-    const otherProperty = String(data.get('otherProperty') || '').trim();
-    const consent = form.querySelector<HTMLInputElement>('input[name="consent"]');
-    const payload = {
-      name: String(data.get('name') || ''),
-      phone: String(data.get('phone') || ''),
-      email: String(data.get('email') || ''),
-      company: String(data.get('company') || ''),
-      property: property === 'Other' && otherProperty ? `Other: ${otherProperty}` : property,
-      location: String(data.get('location') || ''),
-      service: String(data.get('service') || ''),
-      message: String(data.get('message') || ''),
-      cameras: String(data.get('cameras') || ''),
-      consent: Boolean(consent?.checked),
-    };
-
+    if (!validateEnquiry(form, language)) return;
+    const payload = enquiryPayload(form);
     submittingRef.current = true;
     setSubmitting(true);
     setStatus('');
-    setStatusKind('idle');
-
     try {
-      const response = await fetch('/api/enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      const result = await response.json().catch(() => null) as { message?: string } | null;
-      if (!response.ok) throw new Error(result?.message || (language === 'hi'
-        ? 'आपकी पूछताछ भेजी नहीं जा सकी। कृपया फिर कोशिश करें।'
-        : 'The enquiry could not be submitted.'));
-
+      const enquiryId = await sendEnquiry.current(payload, language);
       form.reset();
       setProperty('Home');
       setDetailsOpen(false);
-      setStatusKind('success');
-      setStatus(t.success);
+      confirmEnquiry(enquiryId);
     } catch (error) {
-      setStatusKind('error');
-      setStatus(error instanceof Error
-        ? error.message
-        : (language === 'hi'
-          ? 'आपकी पूछताछ भेजी नहीं जा सकी। कृपया फिर कोशिश करें।'
-          : 'The enquiry could not be submitted.'));
+      setStatus((error as Error).message);
     } finally {
       submittingRef.current = false;
       setSubmitting(false);
@@ -250,7 +217,7 @@ export function EnquirySection() {
           </div>
         </aside>
 
-        <form className="vrk-enquiry-form" ref={formRef} onSubmit={submitEnquiry} noValidate={false}>
+        <form className="vrk-enquiry-form" onSubmit={submitEnquiry} onInput={clearEnquiryValidation} onChange={clearEnquiryValidation} noValidate>
           <h1>{t.formTitle}</h1>
           <fieldset className="vrk-property-fieldset">
             <legend>{t.propertyLegend}</legend>
@@ -328,7 +295,7 @@ export function EnquirySection() {
                 </label>
                 <label>
                   <span>{t.cameras}</span>
-                  <input name="cameras" type="number" min={0} max={10000} inputMode="numeric" />
+                  <input name="cameras" type="number" min={1} max={10000} inputMode="numeric" />
                 </label>
               </div>
             </div>
@@ -348,12 +315,10 @@ export function EnquirySection() {
             {!submitting ? <ArrowRight aria-hidden="true" /> : null}
           </button>
 
-          <p className={`vrk-form-status${status ? ` is-${statusKind}` : ''}`} aria-live="polite">
-            {statusKind === 'success' ? <Check aria-hidden="true" /> : null}
-            {status}
-          </p>
+          <p className="vrk-form-status is-error" aria-live="polite">{status}</p>
         </form>
       </div>
+      <EnquiryConfirmation language={language} />
     </section>
   );
 }

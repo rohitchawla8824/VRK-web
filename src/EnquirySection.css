@@ -511,18 +511,80 @@
   line-height: 1.4;
 }
 
-.vrk-form-status.is-success {
-  color: #18794e;
-}
-
 .vrk-form-status.is-error {
   color: #b42318;
 }
 
-.vrk-form-status svg {
-  width: 17px;
-  height: 17px;
-  stroke-width: 2.2;
+.vrk-enquiry-confirmation {
+  width: min(480px, calc(100% - 32px));
+  max-height: calc(100dvh - 32px);
+  padding: clamp(20px, 5vw, 32px);
+  border: 1px solid #e1e4e9;
+  border-radius: 16px;
+  color: #101318;
+  background: #fff;
+  text-align: center;
+  box-shadow: 0 20px 70px #0004;
+}
+
+.vrk-enquiry-confirmation::backdrop {
+  background: #080a0ec4;
+}
+
+.vrk-confirmation-check {
+  box-sizing: content-box;
+  display: block;
+  width: 28px;
+  height: 28px;
+  padding: 12px;
+  margin: 0 auto 16px;
+  border-radius: 50%;
+  color: #c8102e;
+  background: #fff0f2;
+}
+
+.vrk-enquiry-confirmation[open] .vrk-confirmation-check {
+  animation: vrk-enquiry-check .42s ease-out both;
+}
+
+.vrk-enquiry-confirmation #vrk-confirmation-title {
+  font-size: clamp(1.25rem, 4vw, 1.6rem);
+}
+
+.vrk-enquiry-confirmation .vrk-confirmation-id {
+  padding: 10px;
+  background: #f3f4f6;
+  color: #101318;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.vrk-confirmation-actions {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.vrk-confirmation-copy-status {
+  min-height: 1.6em;
+  margin-top: 8px;
+  font-size: 0.875rem;
+}
+
+.plan-modal .vrk-consent {
+  margin-top: 10px;
+}
+
+.plan-privacy-link {
+  color: #a60f29;
+  text-decoration: underline;
+}
+
+@keyframes vrk-enquiry-check {
+  from { opacity: 0; transform: scale(.8); }
+  to { opacity: 1; transform: scale(1); }
 }
 
 @keyframes vrk-enquiry-enter {
@@ -657,6 +719,7 @@
 
 @media (prefers-reduced-motion: reduce) {
   .vrk-enquiry-card,
+  .vrk-enquiry-confirmation[open] .vrk-confirmation-check,
   .vrk-spinner {
     animation: none;
   }

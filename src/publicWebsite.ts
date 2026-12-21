@@ -1,3 +1,5 @@
+import { clearEnquiryValidation, createEnquirySubmission, enquiryPayload, validateEnquiry } from './enquiryApi';
+import { confirmEnquiry } from './EnquiryConfirmation';
 import { securityPlans, formatRupees, type PlanId } from './securityPlans';
 import { ENGLISH_UI } from './englishUi';
 import { setupCctvDemo } from './cctvDemo';
@@ -33,7 +35,6 @@ function enforceEnglishControls(page: HTMLElement) {
   setLeadingLabel(page.querySelector('.showcase-copy .button'), ENGLISH_UI.actions.getProtected);
   page.querySelectorAll('.plan-grid article > a').forEach((link) => setLeadingLabel(link, ENGLISH_UI.actions.requestQuote));
   setLeadingLabel(page.querySelector('.careers-inner > a'), ENGLISH_UI.actions.askAboutCareers);
-  setLeadingLabel(page.querySelector('#enquiry-form button[type="submit"]'), ENGLISH_UI.actions.sendEnquiry);
   setLeadingLabel(page.querySelector('.intro-skip'), ENGLISH_UI.actions.skipIntro);
   setLeadingLabel(page.querySelector('.footer-bottom > a'), ENGLISH_UI.actions.backToTop);
   page.querySelectorAll<HTMLButtonElement>('.language-switch [data-language]').forEach((button) => {
@@ -118,6 +119,17 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   ];
   const updatePlanLanguage = () => {
     const isHindi = currentLanguage === 'hi';
+    setLeadingLabel(planForm?.querySelector('[data-plan-property]') ?? null, isHindi ? 'जगह का प्रकार' : 'Property type');
+    setLeadingLabel(planForm?.querySelector('[data-plan-property] option[value=""]') ?? null, isHindi ? 'जगह चुनें' : 'Select property');
+    planForm?.querySelectorAll<HTMLOptionElement>('[data-plan-property] option[data-hi]').forEach((option) => {
+      option.textContent = isHindi ? option.dataset.hi ?? option.value : option.value;
+    });
+    const consent = planForm?.querySelector('[data-plan-consent]');
+    if (consent) consent.textContent = isHindi
+      ? 'मैं सहमत हूँ कि VRK इस पूछताछ के लिए मुझसे संपर्क कर सकती है।'
+      : 'I agree that VRK may contact me about this enquiry.';
+    const privacy = planForm?.querySelector('.plan-privacy-link');
+    if (privacy) privacy.textContent = isHindi ? 'गोपनीयता की जानकारी' : 'Privacy information';
     const heading = page.querySelector<HTMLElement>('[data-plans-heading]');
     const description = page.querySelector<HTMLElement>('[data-plans-description]');
     if (heading) heading.textContent = isHindi ? getMessage('plansTitle', 'hi') : 'Choose the Security Plan that fits your needs';
@@ -199,58 +211,30 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   };
   document.addEventListener('keydown', handlePlanKey);
 
+  const sendPlanEnquiry = createEnquirySubmission();
+  let planSubmitting = false;
+  planForm?.addEventListener('input', clearEnquiryValidation);
+  planForm?.addEventListener('change', clearEnquiryValidation);
   planForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
-    if (currentLanguage === 'hi') {
-      planForm.querySelectorAll('input').forEach((input) => {
-        input.setCustomValidity('');
-        if (input.validity.valueMissing) input.setCustomValidity(getMessage('validationRequired', 'hi'));
-        else if (input.validity.typeMismatch) input.setCustomValidity(getMessage('validationEmail', 'hi'));
-        else if (input.name === 'cameras' && !input.validity.valid) {
-          input.setCustomValidity('कृपया कैमरों की संख्या 0 से 10000 के बीच पूर्ण अंक में भरें।');
-        }
-      });
-    }
-    if (!planForm.reportValidity()) return;
-    const plan = securityPlans[selectedPlan];
-    const data = new FormData(planForm);
-    const payload = {
-      name: String(data.get('name') || ''),
-      phone: String(data.get('phone') || ''),
-      email: String(data.get('email') || ''),
-      property: 'Security Plan Enquiry',
-      address: String(data.get('address') || ''),
-      location: String(data.get('address') || ''),
-      cameras: String(data.get('cameras') || ''),
-      requirements: String(data.get('requirements') || ''),
-      planId: selectedPlan,
-      duration: plan.duration,
-      price: plan.price,
-      consent: true,
-    };
+    if (planSubmitting || !validateEnquiry(planForm, currentLanguage)) return;
+    planSubmitting = true;
+    const payload = enquiryPayload(planForm, { id: selectedPlan, service: 'Security Plan Enquiry' });
     const submitButton = planForm.querySelector<HTMLButtonElement>('button[type="submit"]');
     if (submitButton) submitButton.disabled = true;
     if (planModalStatus) planModalStatus.textContent = currentLanguage === 'hi' ? getMessage('formSending', 'hi') : 'Sending your enquiry…';
+    planForm.setAttribute('aria-busy', 'true');
     try {
-      const response = await fetch('/api/enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) {
-        const result = await response.json().catch(() => null);
-        throw new Error(result?.message || 'Enquiry could not be submitted.');
-      }
-      if (planModalStatus) planModalStatus.textContent = currentLanguage === 'hi'
-        ? 'धन्यवाद। सुरक्षा योजना के बारे में आपकी पूछताछ हमारी टीम को भेज दी गई है।'
-        : 'Thank you. Your plan enquiry was sent to the VRK team.';
+      const enquiryId = await sendPlanEnquiry(payload, currentLanguage);
       planForm.reset();
       updatePlanSelection(selectedPlan);
+      closePlanModal();
+      confirmEnquiry(enquiryId);
     } catch (error) {
-      if (planModalStatus) planModalStatus.textContent = currentLanguage === 'hi'
-        ? 'आपकी पूछताछ नहीं भेजी जा सकी। फिर से कोशिश करें या WhatsApp Enquiry से हमसे संपर्क करें।'
-        : error instanceof Error ? error.message : 'Enquiry could not be submitted.';
+      if (planModalStatus) planModalStatus.textContent = (error as Error).message;
     } finally {
+      planSubmitting = false;
+      planForm.removeAttribute('aria-busy');
       if (submitButton) submitButton.disabled = false;
     }
   });
@@ -380,60 +364,6 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   const year = page.querySelector('#year');
   if (year) year.textContent = String(new Date().getFullYear());
 
-  const form = page.querySelector<HTMLFormElement>('#enquiry-form');
-  const status = page.querySelector<HTMLElement>('#form-status');
-  const phoneInput = form?.querySelector<HTMLInputElement>('input[name="phone"]');
-  if (phoneInput) phoneInput.pattern = String.raw`[0-9+\(\)\s\-]{7,20}`;
-  const validateForm = () => {
-    if (!form) return false;
-    const fields = Array.from(form.querySelectorAll<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>('input, select, textarea'));
-    fields.forEach((field) => {
-      field.setCustomValidity('');
-      if (field.validity.valid) return;
-      if (field.validity.valueMissing) field.setCustomValidity(String(getMessage('validationRequired', currentLanguage)));
-      else if (field instanceof HTMLInputElement && field.type === 'email') field.setCustomValidity(String(getMessage('validationEmail', currentLanguage)));
-      else if (field === phoneInput) field.setCustomValidity(String(getMessage('validationPhone', currentLanguage)));
-    });
-    return form.reportValidity();
-  };
-  const clearFieldValidation = (event: Event) => {
-    if (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.target instanceof HTMLTextAreaElement) {
-      event.target.setCustomValidity('');
-    }
-  };
-  const submitEnquiry = async (event: SubmitEvent) => {
-    event.preventDefault();
-    if (!form || !validateForm()) return;
-
-    const data = new FormData(form);
-    const payload = Object.fromEntries(data.entries());
-    const consent = form.querySelector<HTMLInputElement>('.consent input[type="checkbox"]');
-    Object.assign(payload, { cameras: String(payload.cameras || ''), consent: Boolean(consent?.checked) });
-    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
-    if (button) button.disabled = true;
-    if (status) status.textContent = String(getMessage('formSending', currentLanguage));
-
-    try {
-      const response = await fetch('/api/enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload),
-      });
-      if (!response.ok) throw new Error('The enquiry could not be saved.');
-      form.reset();
-      if (status) status.textContent = String(getMessage('formSuccess', currentLanguage));
-    } catch {
-      const body = [...data.entries()].map(([name, value]) => `${name}: ${value}`).join('\n');
-      window.location.href = `mailto:virtualrakshakavach@gmail.com?subject=${encodeURIComponent('VRK security enquiry')}&body=${encodeURIComponent(body)}`;
-      if (status) status.textContent = String(getMessage('formFallback', currentLanguage));
-    } finally {
-      if (button) button.disabled = false;
-    }
-  };
-  form?.addEventListener('submit', submitEnquiry);
-  form?.addEventListener('input', clearFieldValidation);
-  form?.addEventListener('change', clearFieldValidation);
-
   const canonical = document.createElement('link');
   canonical.rel = 'canonical';
   canonical.href = window.location.href.split('#')[0];
@@ -466,9 +396,6 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
     window.removeEventListener('resize', handleScroll);
     if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
     pageSizeObserver.disconnect();
-    form?.removeEventListener('submit', submitEnquiry);
-    form?.removeEventListener('input', clearFieldValidation);
-    form?.removeEventListener('change', clearFieldValidation);
     canonical.remove();
   };
 }

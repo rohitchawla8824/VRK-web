@@ -34,21 +34,6 @@
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  #process .process-grid article {
-    position: relative;
-    isolation: isolate;
-  }
-
-  #process .process-grid article::after {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background: radial-gradient(ellipse at 10% 15%, #df183918, transparent 68%);
-    opacity: 0;
-    pointer-events: none;
-    content: "";
-  }
-
   #process .process-grid.is-process-animated .process-connector-line {
     stroke-dasharray: 1;
     animation: process-connect 600ms ease-in-out var(--process-delay) both;
@@ -67,19 +52,7 @@
     animation: process-pulse 800ms ease-in-out var(--process-delay) both;
   }
 
-  #process .process-grid.is-process-animated article > :is(h3, p) {
-    animation: process-fade-up 500ms ease-in-out calc(var(--process-delay) + 150ms) both;
-  }
-
-  #process .process-grid.is-process-animated article > b {
-    animation: process-step-glow 800ms ease-in-out var(--process-delay);
-  }
-
-  #process .process-grid.is-process-animated article::after {
-    animation: process-card-glow 800ms ease-in-out var(--process-delay);
-  }
 }
-
 @keyframes process-connect {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
@@ -96,19 +69,4 @@
   0% { transform: scale(.75); opacity: 0; }
   22% { opacity: .75; }
   100% { transform: scale(2.05); opacity: 0; }
-}
-
-@keyframes process-fade-up {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-
-@keyframes process-step-glow {
-  0%, 100% { text-shadow: none; }
-  35% { text-shadow: 0 0 7px #df183988; }
-}
-
-@keyframes process-card-glow {
-  0%, 100% { opacity: 0; }
-  35% { opacity: 1; }
 }

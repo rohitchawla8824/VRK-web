@@ -1,3 +1,4 @@
+import { securityPlans, formatRupees, type PlanId } from './securityPlans';
 import { ENGLISH_UI } from './englishUi';
 import { setupCctvDemo } from './cctvDemo';
 import { setupProcessSteps } from './processSteps';
@@ -36,7 +37,7 @@ function enforceEnglishControls(page: HTMLElement) {
   setLeadingLabel(page.querySelector('.intro-skip'), ENGLISH_UI.actions.skipIntro);
   setLeadingLabel(page.querySelector('.footer-bottom > a'), ENGLISH_UI.actions.backToTop);
   page.querySelectorAll<HTMLButtonElement>('.language-switch [data-language]').forEach((button) => {
-    const key = button.dataset.language === 'hi' ? ENGLISH_UI.language.hindi : ENGLISH_UI.language.english;
+    const key = button.dataset.language === 'hi' ? 'हिंदी' : ENGLISH_UI.language.english;
     button.textContent = key;
   });
 }
@@ -56,35 +57,10 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   const corePreviewEvents = new AbortController();
   const previewOptions = { signal: corePreviewEvents.signal };
   coreCards?.querySelectorAll<HTMLDetailsElement>('.core-solution').forEach((card) => {
-    const summary = card.querySelector('summary');
-    const info = card.querySelector('.core-solution-info');
-    let openedOnTouch = false;
-    card.addEventListener('pointerenter', (event) => {
-      if (event.pointerType === 'mouse') card.open = true;
-    }, previewOptions);
-    card.addEventListener('pointerleave', (event) => {
-      if (event.pointerType === 'mouse' && !info?.contains(document.activeElement)) card.open = false;
-    }, previewOptions);
-    card.addEventListener('focusout', (event) => {
-      if (event.relatedTarget instanceof Node && card.contains(event.relatedTarget)) return;
-      if (!card.matches(':hover')) card.open = false;
-    }, previewOptions);
-    summary?.addEventListener('pointerdown', (event) => {
-      openedOnTouch = event.pointerType === 'touch' && !card.open;
-      if (openedOnTouch) card.open = true;
-    }, previewOptions);
-    summary?.addEventListener('pointercancel', () => {
-      if (openedOnTouch) card.open = false;
-      openedOnTouch = false;
-    }, previewOptions);
-    summary?.addEventListener('click', (event) => {
-      if (openedOnTouch && event.detail > 0) event.preventDefault();
-      openedOnTouch = false;
-    }, previewOptions);
     card.addEventListener('keydown', (event) => {
       if (event.key !== 'Escape' || !card.open) return;
       card.open = false;
-      summary?.focus();
+      card.querySelector('summary')?.focus();
     }, previewOptions);
   });
   const corePrevious = page.querySelector<HTMLButtonElement>('[data-core-step="-1"]');
@@ -117,13 +93,7 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   window.addEventListener('resize', updateCoreControls);
   updateCoreControls();
 
-  const securityPlans = {
-    monthly: { name: 'Monthly Plan', duration: '1 Month', price: 3000 },
-    quarterly: { name: 'Quarterly Plan', duration: '3 Months', price: 9000 },
-    'half-yearly': { name: 'Half-Yearly Plan', duration: '6 Months', price: 18000 },
-    annual: { name: 'Annual Plan', duration: '12 Months', price: 36000 },
-  } as const;
-  type PlanId = keyof typeof securityPlans;
+
 
   const planCards = Array.from(page.querySelectorAll<HTMLElement>('.security-plan-card'));
   const planButtons = Array.from(page.querySelectorAll<HTMLButtonElement>('[data-select-plan]'));
@@ -137,7 +107,6 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   let selectedPlan: PlanId = 'monthly';
   let lastPlanTrigger: HTMLElement | null = null;
 
-  const formatRupees = (value: number) => `₹${value.toLocaleString('en-IN')}`;
   const planLabels = [
     ['.plan-selection-summary label', 'Selected Plan', 'चुनी हुई योजना'],
     ['.plan-modal-fields label:has([name="name"])', 'Full name', 'पूरा नाम'],
@@ -174,7 +143,6 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
     planCards.forEach((card) => {
       const selected = card.dataset.planId === planId;
       card.classList.toggle('selected', selected);
-      card.setAttribute('aria-selected', String(selected));
     });
     if (planChoice) planChoice.value = planId;
     const plan = securityPlans[planId];
@@ -192,13 +160,21 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
     lastPlanTrigger = trigger;
     updatePlanSelection(planId);
     if (!planModal) return;
+    for (const sibling of page.children) {
+      if (sibling instanceof HTMLElement && sibling !== planModal) sibling.inert = true;
+    }
+    if (planModalStatus) planModalStatus.textContent = '';
     planModal.hidden = false;
+    planModal.querySelector('.plan-modal-panel')?.scrollTo(0, 0);
     document.body.classList.add('plan-modal-open');
     planChoice?.focus();
   };
   const closePlanModal = () => {
     if (!planModal) return;
     planModal.hidden = true;
+    for (const sibling of page.children) {
+      if (sibling instanceof HTMLElement) sibling.inert = false;
+    }
     document.body.classList.remove('plan-modal-open');
     lastPlanTrigger?.focus();
   };
@@ -210,9 +186,18 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   page.querySelectorAll<HTMLElement>('[data-close-plan-modal]').forEach((element) => {
     element.addEventListener('click', closePlanModal);
   });
-  page.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && planModal && !planModal.hidden) closePlanModal();
-  });
+  const handlePlanKey = (event: KeyboardEvent) => {
+    if (!planModal || planModal.hidden) return;
+    if (event.key === 'Escape') closePlanModal();
+    if (event.key !== 'Tab') return;
+    const first = planModal.querySelector<HTMLButtonElement>('.plan-modal-close');
+    const last = planWhatsApp;
+    if (document.activeElement === (event.shiftKey ? first : last) || !planModal.contains(document.activeElement)) {
+      event.preventDefault();
+      (event.shiftKey ? last : first)?.focus();
+    }
+  };
+  document.addEventListener('keydown', handlePlanKey);
 
   planForm?.addEventListener('submit', async (event) => {
     event.preventDefault();
@@ -275,11 +260,13 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   const switchLanguage = (event: Event) => {
     const button = event.currentTarget as HTMLButtonElement;
     const nextLanguage = button.dataset.language === 'en' ? 'en' : 'hi';
+    if (nextLanguage === currentLanguage) return;
     const scrollX = window.scrollX;
     const scrollY = window.scrollY;
     const previousScrollBehavior = document.documentElement.style.scrollBehavior;
     document.documentElement.style.scrollBehavior = 'auto';
     currentLanguage = nextLanguage;
+    window.dispatchEvent(new CustomEvent('vrk-language-change', { detail: { language: nextLanguage } }));
     applyLanguage(page, currentLanguage);
     cctvDemo?.setLanguage(currentLanguage);
     enforceEnglishControls(page);
@@ -294,21 +281,8 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   const header = page.querySelector<HTMLElement>('.site-header');
   const menuButton = page.querySelector<HTMLButtonElement>('.menu-toggle');
   const menu = page.querySelector<HTMLElement>('.main-nav');
-  const languageSwitch = menu?.querySelector<HTMLElement>('.language-switch');
-  const languageNextSibling = languageSwitch?.nextElementSibling ?? null;
-  const mobileLanguageBar = page.querySelector<HTMLElement>('.mobile-language-bar');
-  const mobileHeader = window.matchMedia('(width < 960px)');
-  const menuLinks = menu?.querySelectorAll<HTMLAnchorElement>(':scope > a');
-  menuLinks?.forEach((link, index) => link.style.setProperty('--mobile-nav-stagger', `${index * 24}ms`));
+  const mobileHeader = window.matchMedia('(width < 1180px)');
 
-  const placeLanguageSwitch = () => {
-    if (!languageSwitch || !menu || !mobileLanguageBar) return;
-    if (mobileHeader.matches) {
-      mobileLanguageBar.append(languageSwitch);
-    } else {
-      menu.insertBefore(languageSwitch, languageNextSibling);
-    }
-  };
   const closeMenu = () => {
     menuButton?.setAttribute('aria-expanded', 'false');
     menuButton?.setAttribute('aria-label', 'Open menu');
@@ -326,18 +300,19 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
     menuButton.setAttribute('aria-label', 'Close menu');
     menu.classList.add('open');
   };
-  const syncMobileHeader = () => {
-    placeLanguageSwitch();
-    closeMenu();
-  };
   const handleMenuEscape = (event: KeyboardEvent) => {
     if (event.key !== 'Escape' || menuButton?.getAttribute('aria-expanded') !== 'true') return;
     closeMenu();
     menuButton.focus();
   };
-  syncMobileHeader();
-  mobileHeader.addEventListener('change', syncMobileHeader);
+  closeMenu();
+  mobileHeader.addEventListener('change', closeMenu);
   header?.addEventListener('keydown', handleMenuEscape);
+  const dismissMenu = (event: Event) => {
+    if (event.target instanceof Node && !header?.contains(event.target)) closeMenu();
+  };
+  document.addEventListener('pointerdown', dismissMenu);
+  document.addEventListener('focusin', dismissMenu);
   menuButton?.addEventListener('click', toggleMenu);
   menu?.querySelectorAll('a').forEach((link) => link.addEventListener('click', closeMenu));
 
@@ -374,15 +349,11 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   let scrollFrame = 0;
   const updateActiveSection = () => {
     scrollFrame = 0;
-    const { scrollHeight, clientHeight } = document.documentElement;
-    const scrollRange = scrollHeight - clientHeight;
-    const progress = scrollRange > 0 ? Math.min(1, Math.max(0, window.scrollY / scrollRange)) : 0;
-    header?.style.setProperty('--page-scroll-progress', String(progress));
-    const offset = 130;
+    const offset = mobileHeader.matches ? 64 : 100;
     let currentHash = '#home';
     const sections = sectionLinks
       .map((link) => ({ hash: link.hash, section: page.querySelector<HTMLElement>(link.hash) }))
-      .filter((item): item is { hash: string; section: HTMLElement } => Boolean(item.section));
+      .filter((item): item is { hash: string; section: HTMLElement } => Boolean(item.section)).sort((a, b) => a.section.offsetTop - b.section.offsetTop);
     for (const item of sections) {
       if (item.section.getBoundingClientRect().top <= offset) {
         currentHash = item.hash;
@@ -405,23 +376,6 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   pageSizeObserver.observe(page);
   hashChange();
   updateActiveSection();
-
-  const developerCredit = page.querySelector<HTMLElement>('.footer-developer-credit');
-  const signatureObserver = new IntersectionObserver(([entry]) => {
-    developerCredit?.classList.toggle('is-signature-visible', entry.isIntersecting);
-  });
-  const replaySignature = (event: PointerEvent) => {
-    if (event.pointerType !== 'mouse' || !developerCredit?.classList.contains('is-signature-visible')) return;
-    developerCredit.getAnimations({ subtree: true }).forEach(animation => {
-      if (animation instanceof CSSAnimation && animation.animationName.startsWith('developer-signature-')) {
-        animation.currentTime = 0;
-      }
-    });
-  };
-  if (developerCredit) {
-    signatureObserver.observe(developerCredit);
-    developerCredit.addEventListener('pointerenter', replaySignature);
-  }
 
   const year = page.querySelector('#year');
   if (year) year.textContent = String(new Date().getFullYear());
@@ -486,6 +440,8 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
   document.head.append(canonical);
 
   return () => {
+    document.removeEventListener('keydown', handlePlanKey);
+    document.body.classList.remove('plan-modal-open');
     cctvDemo?.dispose();
     disposeProcessSteps?.();
     disposeScrollReveals?.();
@@ -495,13 +451,12 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
     coreNext?.removeEventListener('click', showNextCoreCard);
     coreCards?.removeEventListener('scroll', updateCoreControls);
     window.removeEventListener('resize', updateCoreControls);
+    document.removeEventListener('pointerdown', dismissMenu);
+    document.removeEventListener('focusin', dismissMenu);
     menuButton?.removeEventListener('click', toggleMenu);
-    mobileHeader.removeEventListener('change', syncMobileHeader);
+    mobileHeader.removeEventListener('change', closeMenu);
     header?.removeEventListener('keydown', handleMenuEscape);
-    header?.style.removeProperty('--page-scroll-progress');
     if (menu) menu.inert = false;
-    menuLinks?.forEach(link => link.style.removeProperty('--mobile-nav-stagger'));
-    if (languageSwitch && menu) menu.insertBefore(languageSwitch, languageNextSibling);
     menu?.querySelectorAll('a').forEach((link) => link.removeEventListener('click', closeMenu));
     directChannelLinks.forEach((link) => link.removeEventListener('click', selectDirectChannel));
     languageButtons.forEach((button) => button.removeEventListener('click', switchLanguage));
@@ -511,9 +466,6 @@ export function setupPublicWebsite(page: HTMLDivElement | null) {
     window.removeEventListener('resize', handleScroll);
     if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
     pageSizeObserver.disconnect();
-    signatureObserver.disconnect();
-    developerCredit?.removeEventListener('pointerenter', replaySignature);
-    developerCredit?.classList.remove('is-signature-visible');
     form?.removeEventListener('submit', submitEnquiry);
     form?.removeEventListener('input', clearFieldValidation);
     form?.removeEventListener('change', clearFieldValidation);

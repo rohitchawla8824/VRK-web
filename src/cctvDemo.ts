@@ -27,7 +27,7 @@ export const cctvConsoleMarkup = `
           <div class="cctv-camera">
               <button class="cctv-camera-trigger" type="button" data-cctv-open aria-label="View ${title}" aria-haspopup="dialog" lang="en">
                 <span class="cctv-camera-screen">
-                  <video autoplay muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"
+                  <video muted loop playsinline preload="none" disablepictureinpicture aria-hidden="true"
                     data-src="${directory}/${file}.mp4?v=${recordingVersion}" data-poster="${directory}/${file}.jpg?v=${recordingVersion}"></video>
                 </span>
                 <span class="cctv-camera-caption">${title}</span>
@@ -69,7 +69,7 @@ export function setupCctvDemo(root: ParentNode, initialLanguage: Language) {
   const listener = { signal: events.signal };
   let language = initialLanguage;
   let visible = false;
-  let paused = false;
+  let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let blocked = false;
   let selection: { trigger: HTMLButtonElement; video: HTMLVideoElement; screen: HTMLElement } | undefined;
 

@@ -30,16 +30,15 @@ export function CameraPreview() {
   };
   return (
     <div className="cinema-camera">
-      <div className={open ? 'cinema-camera-stage is-interactive' : 'cinema-camera-stage'}>
-        <img src="/security-solutions/security-camera.webp" alt="" width="640" height="420" loading="lazy" decoding="async" />
-        {open && <CameraBoundary onUnavailable={fallback}>
+      {open && <div className="cinema-camera-stage">
+        <CameraBoundary onUnavailable={fallback}>
           <Suspense fallback={<span className="cinema-camera-loading" role="status">
             {language === 'hi' ? '3D कैमरा खुल रहा है…' : 'Loading the 3D camera…'}
           </span>}>
             <CameraModel onUnavailable={fallback} angle={angle} />
           </Suspense>
-        </CameraBoundary>}
-      </div>
+        </CameraBoundary>
+      </div>}
       <div className="cinema-camera-actions">
         {!unavailable && <button type="button" className="button button-red" aria-expanded={open} onClick={enable}>
           {open ? <X size={16} /> : <Box size={16} />} {open ? 'Close 3D preview' : 'Explore in 3D'}

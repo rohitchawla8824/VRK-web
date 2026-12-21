@@ -1,6 +1,6 @@
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import Lenis from 'lenis';
+
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -31,7 +31,7 @@ export function setupCinemaMotion(page: HTMLElement) {
         start: 'top 88%',
         end: 'bottom 12%',
         onEnter: reveal,
-        onEnterBack: reveal,
+        once: true,
       });
       image.addEventListener('load', () => {
         ScrollTrigger.refresh();
@@ -46,26 +46,6 @@ export function setupCinemaMotion(page: HTMLElement) {
         gsap.set(figure.querySelector('img'), { clearProps: 'clipPath,transform' });
       }
       for (const figure of figures) delete figure.dataset.cinemaReveal;
-    };
-  });
-  media.add('(min-width: 961px) and (pointer: fine) and (prefers-reduced-motion: no-preference)', () => {
-    const lenis = new Lenis({
-      autoRaf: true,
-      syncTouch: false,
-      smoothWheel: true,
-      lerp: .135,
-      prevent: (node) => Boolean(node.closest('.main-nav, #plan-modal, .cinema-camera-stage, form, [role="dialog"]')),
-    });
-    lenis.on('scroll', ScrollTrigger.update);
-    const artwork = page.querySelector('.cinema-media');
-    if (artwork) gsap.to(artwork, {
-      yPercent: 7,
-      ease: 'none',
-      scrollTrigger: { trigger: '#home', start: 'top top', end: 'bottom top', scrub: true },
-    });
-    return () => {
-      lenis.off('scroll', ScrollTrigger.update);
-      lenis.destroy();
     };
   });
   return () => media.revert();

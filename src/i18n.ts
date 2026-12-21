@@ -53,22 +53,19 @@ export function applyLanguage(root: HTMLElement | null, language: Language) {
   setText(root, '.hero-copy .eyebrow', getMessage('heroEyebrow', language) as string);
   const heroTitle = root.querySelector<HTMLElement>('.hero h1');
   if (heroTitle) {
+    const first = document.createElement('span');
+    const second = document.createElement('span');
     const emphasis = document.createElement('em');
-    const first = getMessage('brandTaglineFirst', language) as string;
-    const second = getMessage('brandTaglineSecond', language) as string;
-    const line = document.createElement('span');
-    line.textContent = first;
-    const accentStart = language === 'en' ? second.lastIndexOf(' ') + 1 : 0;
-    emphasis.textContent = second.slice(accentStart);
-    heroTitle.replaceChildren(line);
-    if (accentStart) {
-      const middle = document.createElement('span');
-      middle.textContent = second.slice(0, accentStart).trimEnd();
-      heroTitle.append(' ', middle);
+    first.textContent = language === 'hi' ? 'आप चैन से सो सकें,' : 'We stay awake,';
+    second.textContent = language === 'hi' ? 'इसलिए ' : 'so you can sleep';
+    emphasis.textContent = language === 'hi' ? 'हम जागते हैं।' : 'peacefully.';
+    if (language === 'hi') {
+      second.append(emphasis);
+      heroTitle.replaceChildren(first, ' ', second);
+    } else {
+      heroTitle.replaceChildren(first, ' ', second, ' ', emphasis);
     }
-    heroTitle.append(' ', emphasis);
   }
-  setText(root, '[data-hero-motto]', `${getMessage('heroTitleFirst', language)} ${getMessage('heroTitleSecond', language)}`);
   setText(root, '.hero-copy > p', getMessage('heroDescription', language) as string);
   setText(root, '[data-monitoring-availability]', language === 'hi'
     ? '24/7 निगरानी कंपनी के नियमों और शर्तों के अनुसार उपलब्ध है।'

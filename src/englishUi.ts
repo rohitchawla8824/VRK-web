@@ -6,7 +6,7 @@ export const ENGLISH_UI = Object.freeze({
   },
   actions: {
     getProtected: 'Get Protected', exploreServices: 'Explore Services',
-    enquire: 'ENQUIRE', skipIntro: 'Skip intro', backToHome: 'Back to VRK home',
+    enquire: 'Enquire', skipIntro: 'Skip intro', backToHome: 'Back to VRK home',
     sendEnquiry: 'Send enquiry', askAboutCareers: 'Ask about careers',
     discussSetup: 'Discuss your setup', requestQuote: 'Request a quote', backToTop: 'Back to top',
   },

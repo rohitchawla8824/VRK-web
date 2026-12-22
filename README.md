@@ -1,6 +1,6 @@
 # Virtual Raksha Kavach website
 
-The public website uses React + TypeScript (Vite), with a Node.js + Express API and MongoDB (Mongoose) for enquiry storage.
+The public website uses React + TypeScript (Vite) and a Node.js + Express server. Enquiries are forwarded to the VRK portal API.
 
 ## Run locally
 
@@ -12,13 +12,13 @@ npm install
 Copy-Item .env.example .env
 ```
 
-Edit `.env` and set `MONGODB_URI` to your local or Atlas database connection. Then start the frontend and API together:
+Set `VITE_PORTAL_API_URL` to the portal API origin in `.env.local` or `.env`. For local development, set `PORTAL_API_DEV_TARGET` if the portal API is not listening on `http://127.0.0.1:4000`. Then start the frontend and website server together:
 
 ```powershell
 npm run dev
 ```
 
-Open the Vite URL printed in the terminal (usually `http://localhost:5173`). The Express API listens on port 5000. The enquiry form is validated, rate limited, and saved to MongoDB. If the API is unavailable, the page offers to open an email draft instead.
+Open the Vite URL printed in the terminal (usually `http://localhost:5173`). The Express server listens on port 5000 and forwards production enquiry requests to the configured portal API through the same origin.
 
 ## Production build
 
@@ -27,7 +27,7 @@ npm run build
 npm start
 ```
 
-The production build is written to `dist/`; the server serves the frontend and API from the same origin. For deployment, set `MONGODB_URI` and `PORT` in the host environment. Do not commit `.env`.
+The production build is written to `dist/`; the server serves the frontend and proxies enquiry requests to the portal API. For deployment, set `VITE_PORTAL_API_URL` and `PORT` in the host environment. Do not commit `.env`.
 
 ## Project map
 

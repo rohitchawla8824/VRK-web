@@ -1,6 +1,7 @@
 import { useLayoutEffect, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { CameraPreview } from './CameraPreview';
+import '../cinema-camera.css';
 import { siteMarkup } from './siteMarkup';
 import { startBrandIntro } from './BrandIntro';
 import { setupPublicWebsite } from './publicWebsite';

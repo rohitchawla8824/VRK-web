@@ -86,26 +86,13 @@ export function createEnquirySubmission() {
   let previous: { body: string; key: string } | undefined;
   return async (payload: ReturnType<typeof enquiryPayload>, language: Language): Promise<string> => {
     const copy = errors[language];
-    const origin = import.meta.env.VITE_PORTAL_API_URL?.trim();
-    let endpoint: string | URL = '/api/enquiries';
-    if (!import.meta.env.DEV) try {
-      endpoint = new URL(origin || '');
-      const localHttp = endpoint.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname);
-      if ((!localHttp && endpoint.protocol !== 'https:') || endpoint.username || endpoint.password || endpoint.pathname !== '/' || endpoint.search || endpoint.hash) {
-        throw new Error();
-      }
-      endpoint.pathname = '/api/enquiries';
-    } catch {
-      throw new Error(copy.unavailable);
-    }
-
     const body = JSON.stringify(payload);
     if (!previous || previous.body !== body) previous = { body, key: crypto.randomUUID() };
     const signal = AbortSignal.timeout(25_000);
     let response: Response;
     let result: { success?: boolean; enquiryId?: unknown } | null = null;
     try {
-      response = await fetch(endpoint, {
+      response = await fetch('/api/enquiries', {
         method: 'POST',
         credentials: 'omit',
         redirect: 'error',

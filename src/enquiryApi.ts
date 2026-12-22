@@ -11,7 +11,7 @@ const errors = {
     invalid: 'Please check your details and try again.',
     limit: 'Too many enquiries were sent. Please wait a few minutes and try again.',
     unavailable: 'The enquiry service is temporarily unavailable. Please try again later.',
-    offline: 'We could not connect. Check your internet connection and try again.',
+    offline: 'Your browser is offline. Reconnect and try again.',
     timeout: 'We did not receive confirmation in time. You can retry without re-entering your details.',
     server: 'We could not confirm your enquiry. Please try again.',
   },
@@ -24,7 +24,7 @@ const errors = {
     invalid: 'कृपया अपनी जानकारी जाँचें और फिर कोशिश करें।',
     limit: 'बहुत ज़्यादा पूछताछ भेजी गई हैं। कुछ मिनट बाद फिर कोशिश करें।',
     unavailable: 'पूछताछ सेवा अभी उपलब्ध नहीं है। कृपया बाद में फिर कोशिश करें।',
-    offline: 'कनेक्शन नहीं हो पाया। इंटरनेट जाँचें और फिर कोशिश करें।',
+    offline: 'आपका ब्राउज़र ऑफ़लाइन है। इंटरनेट से जुड़कर फिर कोशिश करें।',
     timeout: 'समय पर पुष्टि नहीं मिली। आप जानकारी दोबारा भरे बिना फिर कोशिश कर सकते हैं।',
     server: 'आपकी पूछताछ की पुष्टि नहीं हो सकी। कृपया फिर कोशिश करें।',
   },
@@ -87,8 +87,8 @@ export function createEnquirySubmission() {
   return async (payload: ReturnType<typeof enquiryPayload>, language: Language): Promise<string> => {
     const copy = errors[language];
     const origin = import.meta.env.VITE_PORTAL_API_URL?.trim();
-    let endpoint: URL;
-    try {
+    let endpoint: string | URL = '/api/enquiries';
+    if (!import.meta.env.DEV) try {
       endpoint = new URL(origin || '');
       const localHttp = endpoint.protocol === 'http:' && ['localhost', '127.0.0.1', '[::1]'].includes(endpoint.hostname);
       if ((!localHttp && endpoint.protocol !== 'https:') || endpoint.username || endpoint.password || endpoint.pathname !== '/' || endpoint.search || endpoint.hash) {
@@ -118,7 +118,7 @@ export function createEnquirySubmission() {
         if (signal.aborted) throw signal.reason;
       }
     } catch {
-      throw new Error(signal.aborted ? copy.timeout : copy.offline);
+      throw new Error(signal.aborted ? copy.timeout : navigator.onLine === false ? copy.offline : copy.unavailable);
     }
     if (response.status === 201 && result?.success === true && typeof result.enquiryId === 'string' && /^VRK-ENQ-\d{4}-\d{6,}$/.test(result.enquiryId)) {
       previous = undefined;
@@ -126,7 +126,7 @@ export function createEnquirySubmission() {
     }
     if ([400, 409, 422].includes(response.status)) throw new Error(copy.invalid);
     if (response.status === 429) throw new Error(copy.limit);
-    if ([403, 404, 502, 503, 504].includes(response.status)) throw new Error(copy.unavailable);
+    if ([403, 404, 500, 502, 503, 504].includes(response.status)) throw new Error(copy.unavailable);
     throw new Error(copy.server);
   };
 }

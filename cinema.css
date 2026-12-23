@@ -685,41 +685,6 @@ html:has(.vrk-site) {
 .core-solutions-controls {
   display: none;
 }
-.cinema-camera:has(.cinema-camera-stage) {
-  background: var(--panel);
-  border-radius: 10px;
-  overflow: hidden;
-  display: flex;
-  align-items: center;
-}
-.cinema-camera:not(:has(.cinema-camera-stage)) .cinema-camera-actions {
-  padding: 0;
-  justify-content: flex-end;
-}
-.cinema-camera:not(:has(.cinema-camera-stage)) p {
-  color: var(--muted);
-}
-.cinema-camera-stage {
-  width: 60%;
-  position: relative;
-  height: clamp(220px, 22vw, 320px);
-}
-.cinema-camera-loading {
-  color: white;
-}
-.cinema-camera-actions {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  flex: 1;
-  flex-wrap: wrap;
-  padding: 24px;
-}
-.cinema-camera-actions p {
-  color: white;
-  font-size: 0.9rem;
-}
 .industry-grid > div {
   border-top: 1px solid #c9cfd7;
   padding-top: 16px;
@@ -1199,10 +1164,6 @@ html.vrk-intro-active #brand-intro.is-exiting {
     flex-direction: column;
     align-items: start;
   }
-  .cinema-camera-stage,
-  .cinema-camera-actions {
-    width: 100%;
-  }
   .core-solutions-grid {
     display: flex;
     overflow: auto;
@@ -1266,5 +1227,16 @@ html.vrk-intro-active #brand-intro.is-exiting {
 
   .plan-modal-actions {
     gap: 8px;
+  }
+}
+
+/* Wider language controls on phones only. */
+@media (max-width: 600px) {
+  .vrk-site .site-language-strip .language-switch {
+    right: max(12px, env(safe-area-inset-right, 0px));
+    gap: 2px;
+  }
+  .vrk-site .site-language-strip .language-switch button {
+    width: clamp(76px, 24vw, 96px);
   }
 }

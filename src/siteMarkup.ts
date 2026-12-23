@@ -55,6 +55,7 @@ export const siteMarkup = String.raw`
           <p>Professional virtual security, real-time CCTV surveillance, and round-the-clock monitoring to protect what matters most.</p>
           <div lang="en" class="hero-actions"><a class="button button-red" href="#contact">Get protected now <span>↗</span></a><a class="button button-ghost" href="#services">Explore our services <span>↓</span></a></div>
         </div>
+        
       </section>
       <section class="about about-company section-pad" id="about" aria-labelledby="about-company-title">
         <div class="about-copy artwork-copy reveal">
@@ -122,6 +123,7 @@ export const siteMarkup = String.raw`
           </div>
           <div class="cinema-technology">
             <div data-cinema-camera></div>
+
           </div>
         </div>
       </section>

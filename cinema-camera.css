@@ -1,6 +1,29 @@
-.cinema-camera-stage { isolation: isolate; }
-.ptz-canvas, .ptz-fallback { position: absolute; inset: 0; width: 100%; height: 100%; }
-.ptz-fallback { object-fit: contain; pointer-events: none; }
-.ptz-fallback.is-hidden { opacity: 0; }
-.ptz-canvas { touch-action: pan-y; }
-.cinema-camera-loading { position: absolute; bottom: 8px; left: 12px; }
+.vrk-camera-preview { display: flex; align-items: center; justify-content: flex-end; }
+.vrk-camera-preview.is-open {
+  justify-content: center; gap: clamp(16px, 4vw, 64px);
+  padding: clamp(16px, 3vw, 40px); background: #111619; border-radius: 12px;
+}
+.vrk-camera-preview-stage { width: min(48%, 500px); aspect-ratio: 1; flex: 0 1 auto; }
+.vrk-camera-poster { width: 100%; height: 100%; object-fit: contain; }
+.vrk-camera-preview-actions { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.vrk-camera-preview-actions p { color: #e1e4e8; font-size: .95rem; text-align: center; margin: 0; }
+@media (width < 700px) {
+  .vrk-camera-preview.is-open { flex-direction: column; }
+  .vrk-camera-preview-stage { width: min(100%, 280px); }
+}
+.vrk-site .vrk-camera-preview-actions p { color: #e1e4e8; }
+
+/* Blend a clean area of the shell over the lettering in the PNG fallback. */
+.vrk-camera-poster-retouch {
+  position: absolute; pointer-events: none;
+  left: 26.5%; top: 49.1%; width: 18.8%; height: 4.9%;
+  overflow: hidden;
+  mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+}
+.vrk-camera-poster-retouch::before {
+  content: ''; position: absolute; inset: 0;
+  background-image: url('/vrk/VRK-camera.png');
+  background-size: 531.915% 2040.816%;
+  background-position: 54.5% 51.63%;
+}
+img[style*="visibility: hidden"] + .vrk-camera-poster-retouch { display: none; }

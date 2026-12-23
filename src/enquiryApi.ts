@@ -1,5 +1,6 @@
 /// <reference types="vite/client" />
 import type { Language } from './i18n';
+import { resolveEnquiryEndpoint } from './enquiryEndpoint';
 
 const errors = {
   en: {
@@ -88,11 +89,12 @@ export function createEnquirySubmission() {
     const copy = errors[language];
     const body = JSON.stringify(payload);
     if (!previous || previous.body !== body) previous = { body, key: crypto.randomUUID() };
-    const signal = AbortSignal.timeout(25_000);
+    const signal = AbortSignal.timeout(import.meta.env.DEV ? 25_000 : 70_000);
     let response: Response;
     let result: { success?: boolean; enquiryId?: unknown } | null = null;
     try {
-      response = await fetch('/api/enquiries', {
+      const endpoint = resolveEnquiryEndpoint(import.meta.env.VITE_PORTAL_API_URL, import.meta.env.DEV, import.meta.env.VITE_ENQUIRY_USE_PROXY === 'true');
+      response = await fetch(endpoint, {
         method: 'POST',
         credentials: 'omit',
         redirect: 'error',

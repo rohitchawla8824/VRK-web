@@ -41,3 +41,32 @@ The production build is written to `dist/`; the server serves the frontend and p
 - `public/privacy-policy.html`, `public/terms-and-conditions.html` — public information pages
 
 The `/login` links still point to the existing portal routes; this project does not replace the admin, customer, or employee portals.
+
+## Render enquiry configuration
+
+For a Render **Static Site**, set the build environment variable
+`VITE_PORTAL_API_URL` to the public HTTPS origin of the portal API or its
+Cloudflare Pages proxy. For the existing portal this is
+`https://virtualrakshakavach.pages.dev`. Use no path or trailing API segment.
+Build command `npm ci && npm run build`, publish directory `dist`.
+Rebuild after changing the variable because Vite embeds it at build time.
+
+On the **portal backend** Render service, add the exact website origin
+`https://vrk-web.onrender.com` to the existing comma-separated
+`CORS_ORIGINS` value. Keep the existing portal origins. Save and redeploy
+the backend. The Pages proxy forwards the browser Origin to the API.
+If using a custom website domain, allow that origin too.
+
+Alternatively, run this repository as a Render **Web Service** with build
+command `npm ci && npm run build`, start command `npm start`, and
+`VITE_PORTAL_API_URL` set to the portal origin. The Express server supports
+the same-origin `/api/enquiries` proxy. Also set
+`VITE_ENQUIRY_USE_PROXY=true` at build time for this option. The browser then
+uses the proxy and no website-origin CORS entry is needed. Render supplies `PORT`.
+
+To verify CORS without creating a real enquiry, run:
+```powershell
+curl.exe -i -X OPTIONS https://virtualrakshakavach.pages.dev/api/enquiries -H "Origin: https://vrk-web.onrender.com" -H "Access-Control-Request-Method: POST" -H "Access-Control-Request-Headers: content-type,idempotency-key"
+```
+Expect a successful response with `Access-Control-Allow-Origin` matching the
+website origin. A valid submission must return HTTP 201 and an enquiry ID.

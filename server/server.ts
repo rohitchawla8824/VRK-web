@@ -45,7 +45,7 @@ app.post('/api/enquiries', async (request, response) => {
       headers,
       body: JSON.stringify(request.body),
       redirect: 'error',
-      signal: AbortSignal.timeout(25_000),
+      signal: AbortSignal.timeout(65_000),
     });
     const contentType = upstream.headers.get('content-type');
     if (contentType) response.setHeader('Content-Type', contentType);

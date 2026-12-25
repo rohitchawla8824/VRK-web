@@ -34,7 +34,7 @@ export const siteMarkup = String.raw`
       <button class="menu-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-navigation"><span></span><span></span><span></span></button>
       <nav lang="en" class="main-nav" id="site-navigation" aria-label="Main navigation">
         <a href="#home">Home</a><a href="#about">About</a><a href="#services">Services</a><a href="#process">How It Works</a><a href="#plans">Security Plans</a><a href="#faq">FAQ</a><a href="#careers">Careers</a><a href="#contact">Contact Us</a>
-        <a class="nav-login" href="https://virtualrakshakavach.pages.dev/" aria-label="${ENGLISH_UI.navigation.portal}"><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path><circle cx="12" cy="15.5" r="1"></circle></svg><span>${ENGLISH_UI.navigation.portal}</span></a><a class="nav-quote" href="#contact">Get a quote <span>↗</span></a>
+        <a class="nav-login" href="https://portal.virtualrakshakavach.in/" aria-label="${ENGLISH_UI.navigation.portal}"><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path><circle cx="12" cy="15.5" r="1"></circle></svg><span>${ENGLISH_UI.navigation.portal}</span></a><a class="nav-quote" href="#contact">Get a quote <span>↗</span></a>
       </nav>
     </header>
     <div class="site-language-strip">

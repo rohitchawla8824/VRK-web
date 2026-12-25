@@ -1,17 +1,20 @@
-import { securityPlans, formatRupees } from './securityPlans';
-import en from './translations.en';
+import { securityPlans, formatRupees } from "./securityPlans";
+import en from "./translations.en";
 
-import { cctvConsoleMarkup } from './cctvDemo';
-import { artworkFigure } from './brandArtwork';
-import { ENGLISH_UI } from './englishUi';
+import { cctvConsoleMarkup } from "./cctvDemo";
+import { artworkFigure } from "./brandArtwork";
+import { ENGLISH_UI } from "./englishUi";
 
 const whatsappIcon = `<svg class="whatsapp-mark" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
   <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.174.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.372-.025-.52-.075-.149-.669-1.611-.916-2.206-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.095 3.2 5.075 4.487.709.306 1.262.489 1.693.625.712.227 1.36.195 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.174-1.413-.075-.124-.273-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 0 1-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374A9.86 9.86 0 0 1 2.167 11.9C2.17 6.45 6.605 2.014 12.054 2.014c2.64 0 5.122 1.029 6.988 2.897a9.821 9.821 0 0 1 2.893 6.994c-.003 5.45-4.437 9.88-9.884 9.88m8.413-18.298A11.815 11.815 0 0 0 12.05 0C5.495 0 .16 5.335.157 11.893c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 0 0 5.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.894a11.821 11.821 0 0 0-3.48-8.413Z" />
 </svg>`;
 
-const faqItems = en.faqQuestions.map((question, index) =>
-  `<details style="--faq-index: ${index}"${index === 0 ? ' open' : ''}><summary>${question}</summary><div class="faq-answer"><p>${en.faqAnswers[index]}</p></div></details>`
-).join('');
+const faqItems = en.faqQuestions
+  .map(
+    (question, index) =>
+      `<details style="--faq-index: ${index}"${index === 0 ? " open" : ""}><summary>${question}</summary><div class="faq-answer"><p>${en.faqAnswers[index]}</p></div></details>`,
+  )
+  .join("");
 
 export const siteMarkup = String.raw`
     <div class="brand-intro" id="brand-intro" role="dialog" aria-modal="true" aria-label="Virtual Raksha Kavach introduction" aria-hidden="true">
@@ -65,14 +68,14 @@ export const siteMarkup = String.raw`
           <p>${en.aboutDescription}</p>
           <a class="button button-red" href="#contact">Discuss Your Security <span aria-hidden="true">↗</span></a>
         </div>
-        ${artworkFigure('controlRoom')}
+        ${artworkFigure("controlRoom")}
         <div class="about-workflow reveal">
           <div class="about-workflow-heading">
             <img src="/virtuallogo.jpeg" alt="" width="52" height="52" loading="lazy" decoding="async" />
             <h3>${en.aboutWorkflowHeading}</h3>
           </div>
           <ol class="about-workflow-list">
-            ${en.aboutWorkflowTitles.map((title, index) => `<li><h4>${title}</h4><p>${en.aboutWorkflowDescriptions[index]}</p></li>`).join('')}
+            ${en.aboutWorkflowTitles.map((title, index) => `<li><h4>${title}</h4><p>${en.aboutWorkflowDescriptions[index]}</p></li>`).join("")}
           </ol>
         </div>
       </section>
@@ -82,17 +85,21 @@ export const siteMarkup = String.raw`
             <h2 id="brand-tagline-title"><span data-tagline-first>${en.brandTaglineFirst}</span> <span data-tagline-second>${en.brandTaglineSecond}</span></h2>
             <p>${en.brandTaglineSupport}</p>
           </div>
-          ${artworkFigure('jodhpur')}
+          ${artworkFigure("jodhpur")}
         </div>
       </section>
       <section class="services section-pad dark-section" id="services"><div class="section-wrap"><div class="section-heading reveal"><span class="eyebrow red">WHAT WE DO</span><h2>Security shaped around your site.</h2><p>Explore service areas with our team. Coverage and response procedures are confirmed during assessment.</p></div><p data-monitoring-availability></p><div class="service-grid">
-          ${en.serviceTitles.map((title, i) => `
+          ${en.serviceTitles
+            .map(
+              (title, i) => `
             <article class="service-card">
               <b class="card-number" aria-hidden="true">0${i + 1}</b>
               <h3>${title}</h3>
               <p>${en.serviceDescriptions[i]}</p>
               <a lang="en" href="#contact">Enquire <span aria-hidden="true">↗</span></a>
-            </article>`).join('')}
+            </article>`,
+            )
+            .join("")}
         </div></div></section>
       <section class="core-solutions" aria-labelledby="core-solutions-title">
         <div class="core-solutions-inner">
@@ -127,7 +134,7 @@ export const siteMarkup = String.raw`
           </div>
         </div>
       </section>
-      <section class="industries section-pad"><div class="section-wrap"><div class="section-heading reveal"><span class="eyebrow red">WHERE WE CAN HELP</span><h2>Built for places that matter.</h2><p>Potential use cases across homes, workplaces, and operating environments.</p></div><div class="industry-grid">${en.industries.map(title => `<div><span>${title}</span></div>`).join('')}</div><p class="disclaimer">Service suitability depends on your site and requirements. These categories are examples, not a client list.</p></div></section>
+      <section class="industries section-pad"><div class="section-wrap"><div class="section-heading reveal"><span class="eyebrow red">WHERE WE CAN HELP</span><h2>Built for places that matter.</h2><p>Potential use cases across homes, workplaces, and operating environments.</p></div><div class="industry-grid">${en.industries.map((title) => `<div><span>${title}</span></div>`).join("")}</div><p class="disclaimer">Service suitability depends on your site and requirements. These categories are examples, not a client list.</p></div></section>
       <section class="process section-pad" id="process"><div class="section-wrap"><div class="section-heading reveal"><span class="eyebrow red">A CLEAR PROCESS</span><h2>From first conversation to ongoing care.</h2><p>A straightforward process, built around your site and the way your team works.</p></div><div class="process-grid"><article><b>01</b><i></i><h3>Contact our team</h3><p>Tell us what you want to protect and what matters most at your site.</p></article><article><b>02</b><i></i><h3>Assess requirements</h3><p>We discuss your location, cameras, operating hours, and preferred notifications.</p></article><article><b>03</b><i></i><h3>Connect with authorization</h3><p>Where suitable, we coordinate authorized access to your existing CCTV system.</p></article><article><b>04</b><i></i><h3>Monitor professionally</h3><p>Monitoring follows the schedule and procedures agreed with you.</p></article><article><b>05</b><i></i><h3>Notify and follow up</h3><p>We notify your nominated contact using the agreed process.</p></article></div></div></section>
       <section class="showcase section-pad dark-section">
         <div class="section-wrap showcase-layout">
@@ -147,16 +154,20 @@ export const siteMarkup = String.raw`
         <div class="section-wrap">
           <div class="section-heading reveal"><span class="eyebrow red">SECURITY PLANS</span><h2 data-plans-heading>Choose the Security Plan that fits your needs</h2><p data-plans-description>Choose a plan duration and submit your security requirements to our team.</p></div>
           <div class="plan-grid">
-            ${Object.entries(securityPlans).map(([id, plan]) => `
+            ${Object.entries(securityPlans)
+              .map(
+                ([id, plan]) => `
               <article class="security-plan-card" data-plan-id="${id}" lang="en">
                 <b data-plan-duration>${plan.duration}</b>
                 <h3>${plan.name}</h3>
                 <div class="plan-price"><strong data-plan-price>${formatRupees(plan.price)}</strong><span data-plan-monthly>₹3,000/month</span></div>
                 <button type="button" class="plan-select-button" aria-haspopup="dialog" data-select-plan="${id}">Select Plan <span aria-hidden="true">→</span></button>
-              </article>`).join('')}
+              </article>`,
+              )
+              .join("")}
           </div>
           <aside class="plan-installation-note" aria-labelledby="plan-installation-title">
-            ${artworkFigure('installation')}
+            ${artworkFigure("installation")}
             <div class="plan-installation-copy artwork-copy">
               <h3 id="plan-installation-title">${en.installationChargeTitle}</h3>
               <p data-installation-notice>${en.installationChargeNotice}</p>
@@ -169,7 +180,7 @@ export const siteMarkup = String.raw`
       <section class="faq section-pad" id="faq"><div class="section-wrap faq-layout"><div class="section-heading"><span class="eyebrow red">GOOD TO KNOW</span><h2>Questions, answered.</h2><p>Still have a question? Our team is happy to talk through your requirements.</p></div><div class="faq-list">${faqItems}</div></div></section>
       <div data-enquiry-slot></div>
     </main>
-    <footer class="site-footer"><div class="footer-grid"><div class="footer-about"><a class="brand" href="#home"><img src="/virtuallogo-intro.png" width="575" height="758" loading="lazy" alt="" /><span><b>VIRTUAL RAKSHA KAVACH</b><small>SECURITY · WITH PURPOSE</small></span></a><p>Technology-enabled virtual security and remote surveillance, shaped around your requirements.</p></div><div><b>EXPLORE</b><a href="#about">About us</a><a href="#services">Security services</a><a href="#process">How it works</a><a href="#plans">Plans</a></div>    <div><b>CONTACT</b><a href="tel:+917014438908">+91 7014438908</a><a href="mailto:virtualrakshakavach@gmail.com">virtualrakshakavach@gmail.com</a><a href="https://www.instagram.com/rakshakavach_?jplx=azR2ZXZhM2NhaXVu" target="_blank" rel="noopener noreferrer">Instagram · @rakshakavach_</a><a href="#contact">Office details</a></div><div id="portal-login"><b>PORTAL</b><a class="footer-portal-login" href="https://virtualrakshakavach.pages.dev/"><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path><circle cx="12" cy="15.5" r="1"></circle></svg><span>${ENGLISH_UI.navigation.portal}</span></a><a href="privacy-policy.html">Privacy information</a><a href="terms-and-conditions.html">Website terms</a></div></div><div class="footer-bottom"><span>© <span id="year"></span> Virtual Raksha Kavach</span>
+    <footer class="site-footer"><div class="footer-grid"><div class="footer-about"><a class="brand" href="#home"><img src="/virtuallogo-intro.png" width="575" height="758" loading="lazy" alt="" /><span><b>VIRTUAL RAKSHA KAVACH</b><small>SECURITY · WITH PURPOSE</small></span></a><p>Technology-enabled virtual security and remote surveillance, shaped around your requirements.</p></div><div><b>EXPLORE</b><a href="#about">About us</a><a href="#services">Security services</a><a href="#process">How it works</a><a href="#plans">Plans</a></div>    <div><b>CONTACT</b><a href="tel:+917014438908">+91 7014438908</a><a href="mailto:virtualrakshakavach@gmail.com">virtualrakshakavach@gmail.com</a><a href="https://www.instagram.com/rakshakavach_?jplx=azR2ZXZhM2NhaXVu" target="_blank" rel="noopener noreferrer">Instagram · @rakshakavach_</a><a href="#contact">Office details</a></div><div id="portal-login"><b>PORTAL</b><a class="footer-portal-login" href="https://portal.virtualrakshakavach.in/"><svg aria-hidden="true" viewBox="0 0 24 24" focusable="false"><rect x="4.5" y="10" width="15" height="11" rx="2"></rect><path d="M8 10V7a4 4 0 1 1 8 0v3"></path><circle cx="12" cy="15.5" r="1"></circle></svg><span>${ENGLISH_UI.navigation.portal}</span></a><a href="privacy-policy.html">Privacy information</a><a href="terms-and-conditions.html">Website terms</a></div></div><div class="footer-bottom"><span>© <span id="year"></span> Virtual Raksha Kavach</span>
         <p class="footer-developer-credit" lang="en">
           <svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true" focusable="false"><path d="m6 6-4 4 4 4m8-8 4 4-4 4m-2.5-9-3 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
           <span>Designed &amp; Developed by <strong>Rohit <span>Chawla</span></strong></span>
@@ -183,7 +194,16 @@ export const siteMarkup = String.raw`
         <button type="button" class="plan-modal-close" data-close-plan-modal aria-label="Close plan enquiry">×</button>
         <div class="plan-modal-heading"><span class="eyebrow red">SECURITY PLAN ENQUIRY</span><h2 id="plan-modal-title">Get Started</h2></div>
         <form id="plan-enquiry-form" novalidate>
-          <div class="plan-selection-summary"><label for="plan-choice">Selected Plan<select lang="en" id="plan-choice" name="planId" required>${Object.entries(securityPlans).map(([id, plan]) => `<option value="${id}">${plan.name} — ${plan.duration} — ${formatRupees(plan.price)}</option>`).join('')}</select></label><div><span data-modal-duration lang="en">1 Month</span><strong data-modal-price>₹3,000</strong></div></div>
+          <div class="plan-selection-summary"><label for="plan-choice">Selected Plan<select lang="en" id="plan-choice" name="planId" required>${Object.entries(
+            securityPlans,
+          )
+            .map(
+              ([id, plan]) =>
+                `<option value="${id}">${plan.name} — ${plan.duration} — ${formatRupees(plan.price)}</option>`,
+            )
+            .join(
+              "",
+            )}</select></label><div><span data-modal-duration lang="en">1 Month</span><strong data-modal-price>₹3,000</strong></div></div>
           <div class="plan-modal-fields"><label>Full name<input name="name" autocomplete="name" maxlength="100" required /></label><label>Mobile number<input name="phone" type="tel" autocomplete="tel" maxlength="20" required /></label><label>Email address <small>(optional)</small><input name="email" type="email" autocomplete="email" maxlength="254" /></label><label>Property address<input name="address" autocomplete="street-address" maxlength="250" required /></label><label>Number of cameras<input name="cameras" type="number" min="1" max="10000" /></label><label class="plan-requirements">Additional requirements<textarea name="requirements" rows="3" maxlength="1500"></textarea></label></div>
           <label data-plan-property>Property type<select name="property" required><option value="" disabled selected>Select property</option><option value="Home" data-hi="घर">Home</option><option value="Shop" data-hi="दुकान">Shop</option><option value="Office" data-hi="दफ़्तर">Office</option><option value="Warehouse" data-hi="गोदाम">Warehouse</option><option value="Other" data-hi="अन्य">Other</option></select></label>
           <label class="vrk-consent"><input name="consent" type="checkbox" required /><span><span data-plan-consent>I agree that VRK may contact me about this enquiry.</span> <a class="plan-privacy-link" href="/privacy-policy.html">Privacy information</a>.</span></label>
@@ -194,6 +214,3 @@ export const siteMarkup = String.raw`
     </div>
     <a class="whatsapp" href="https://wa.me/917014438908?text=Hello%2C%20I%20would%20like%20to%20enquire%20about%20VRK%20security%20services." target="_blank" rel="noopener noreferrer" aria-label="Contact VRK on WhatsApp">${whatsappIcon}</a>
     `;
-
-
-
